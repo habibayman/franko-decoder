@@ -1,0 +1,55 @@
+# ---- Data (too large for git; share via Drive/Kaggle) ----
+data/
+# small summaries (stats.json, eda_summary.json) are kept on purpose
+# !data/**/.gitkeep
+
+data/
+
+# ---- Training outputs ----
+outputs/*
+!outputs/.gitkeep
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.pkl
+*.joblib
+*.npy
+*.npz
+lightning_logs/
+runs/
+wandb/
+mlruns/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Environments ----
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+.virtual_documents/
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+*.swp
+.~lock.*#
+.DS_Store
+Thumbs.db
