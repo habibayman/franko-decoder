@@ -1,0 +1,33 @@
+# Segmentation / alignment / cleaning (scripts/build_segments.py, src/align.py)
+raw_train: data/splits/train.csv
+raw_dev: data/splits/dev.csv
+out_dir: data/processed
+
+max_src_len: 256
+target_ratio: 0.83          # median len(egyptian) / len(franco)
+ratio_min: 0.5
+ratio_max: 1.6
+
+# pending
+strip_tashkeel: true
+drop_latin_in_target: true
+
+# consonant-skeleton similarity (src/skeleton.py): DP content term, pairing
+# check, long-segment split search and final pair filter
+use_skeleton_sim: true
+min_skeleton_sim: 0.6       # parallel lines: p10 0.77 / median 0.92; shifted-by-one: median 0.38
+pairing_max_bad_frac: 0.2   # in-order pairing trusted if <=20% of its pairs look wrong
+long_split_search: 40
+
+# only used when use_skeleton_sim is false: "drop" or "proportional"
+long_split_fallback: drop
+
+# Gale & Church DP (-log prior per move; variance of len diff per char)
+dp_variance: 6.8
+dp_pen_11: 0.117
+dp_pen_21: 3.11
+dp_pen_10: 4.6
+dp_sim_weight: 20.0
+
+# vocab (scripts/build_vocab.py)
+min_char_freq: 20
