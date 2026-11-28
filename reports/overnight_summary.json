@@ -1,0 +1,54 @@
+[
+  {
+    "name": "Transformer Deep (4L-256D)",
+    "architecture": "Transformer Seq2Seq",
+    "embedding": "trainable_char",
+    "epochs_trained": 12,
+    "best_epoch": 11,
+    "cer": 0.07585101134681796,
+    "wer": 0.20068086592178772,
+    "exact_match": 0.20522161505768063,
+    "val_loss": 0.19015271933032915,
+    "train_time_min": 130.4,
+    "checkpoint": "checkpoints/transformer_256d_deep/best_model.pt"
+  },
+  {
+    "name": "BiLSTM + Bahdanau Attention",
+    "architecture": "BiLSTM-Attention",
+    "embedding": "trainable_char",
+    "epochs_trained": 8,
+    "best_epoch": 8,
+    "cer": 0.08366207049107802,
+    "wer": 0.2263492394248802,
+    "exact_match": 0.17382683410442828,
+    "val_loss": 3.0996330877145133,
+    "train_time_min": 49.3,
+    "checkpoint": "checkpoints/bilstm_attention_100k/best_model.pt"
+  },
+  {
+    "name": "Transformer Flagship (3L-128D)",
+    "architecture": "Transformer Seq2Seq",
+    "embedding": "trainable_char",
+    "epochs_trained": 15,
+    "best_epoch": 15,
+    "cer": 0.08701282683769117,
+    "wer": 0.23559706703910616,
+    "exact_match": 0.14754098360655737,
+    "val_loss": 0.2345162658737256,
+    "train_time_min": 53.2,
+    "checkpoint": "checkpoints/transformer_200k_flagship/best_model.pt"
+  },
+  {
+    "name": "Seq2Seq GRU + One-Hot Encoding",
+    "architecture": "Seq2Seq [GRU]",
+    "embedding": "one_hot",
+    "epochs_trained": 5,
+    "best_epoch": 5,
+    "cer": 0.6973363830886151,
+    "wer": 1.1789877931696613,
+    "exact_match": 0.0,
+    "val_loss": 3.2120893868533047,
+    "train_time_min": 4.2,
+    "checkpoint": "checkpoints/gru_one_hot_50k/best_model.pt"
+  }
+]

@@ -1,0 +1,9 @@
+2026-11-23 04:57:01,151 [INFO] ================================================================================
+2026-11-23 04:57:01,152 [INFO]    Starting Autonomous Overnight Training Suite for Franco Transliteration      
+2026-11-23 04:57:01,152 [INFO] ================================================================================
+2026-11-23 04:57:01,152 [INFO] Starting: Stage 1/4: Transformer Flagship (3L-128D)
+2026-11-23 04:57:01,152 [INFO] Command: uv run python src/train.py --model-type transformer --embedding-type trainable_char --train-path data/custom_splits/train_sentences_200k.csv --dev-path data/custom_splits/dev_sentences_10k.csv --save-dir checkpoints/transformer_200k_flagship --max-train-samples 200000 --max-dev-samples 2000 --epochs 15 --batch-size 64 --lr 0.0005 --scheduler cosine --hidden-dim 128 --num-layers 3 --nhead 4 --max-seq-len 200
+2026-11-23 04:57:02,503 [INFO] Using device: cuda
+2026-11-23 04:57:02,503 [INFO] Loading training data from data/custom_splits/train_sentences_200k.csv...
+2026-11-23 04:57:02,627 [INFO] Loading dev data from data/custom_splits/dev_sentences_10k.csv...
+2026-11-23 04:57:02,629 [INFO] Building character-level vocabularies...
