@@ -35,12 +35,14 @@ dist/
 .mypy_cache/
 .ruff_cache/
 
-# ---- Environments ----
+# ---- Environments & Nix ----
 .venv/
 venv/
 env/
 .env
 .env.*
+.direnv/
+.envrc
 
 # ---- Jupyter ----
 .ipynb_checkpoints/

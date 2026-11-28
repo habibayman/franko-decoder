@@ -1,0 +1,45 @@
+[project]
+name = "nlp"
+version = "0.1.0"
+description = "Egyptian Franco-Arabic to Arabic Script Transliteration"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # Core Deep Learning & Numerics
+    "torch>=2.4.0",
+    "numpy>=1.26.0",
+    "tqdm>=4.66.0",
+
+    # Data Processing & Storage
+    "pandas>=2.2.0",
+    "pyarrow>=17.0.0",
+
+    # Feature Extraction & Classical NLP
+    "scikit-learn>=1.5.0",
+
+    # Metrics (CER, WER, Exact-Match)
+    "jiwer>=3.0.4",
+    "rapidfuzz>=3.9.0",
+
+    # Arabic Text Normalization & BiDi Visualization
+    "pyarabic>=0.6.15",
+    "arabic-reshaper>=3.0.0",
+    "python-bidi>=0.6.0",
+
+    # Visualization & Exploration
+    "matplotlib>=3.9.0",
+    "jupyterlab>=4.2.0",
+    "ipykernel>=6.29.0",
+    "ipywidgets>=8.1.0",
+
+    # Interactive Demo (Deliverable #4)
+    "gradio>=4.40.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
