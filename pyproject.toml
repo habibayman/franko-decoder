@@ -36,6 +36,11 @@ dependencies = [
     "gradio>=4.40.0",
 ]
 
+[project.optional-dependencies]
+tracking = [
+    "mlflow-skinny==3.18.0",
+]
+
 [[tool.uv.index]]
 name = "pytorch-cu126"
 url = "https://download.pytorch.org/whl/cu126"
