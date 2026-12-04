@@ -3,11 +3,12 @@ data/
 # small summaries (stats.json, eda_summary.json) are kept on purpose
 # !data/**/.gitkeep
 
-data/
-
 # ---- Training outputs ----
 outputs/*
 !outputs/.gitkeep
+gradio/
+notebooks/*.ipynb
+docs/comparison-to-ahmed-amr.md
 checkpoints/
 *.pt
 *.pth

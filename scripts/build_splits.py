@@ -32,6 +32,7 @@ from src.preprocessing import (
     clean_tgt_line,
     has_arabic_letter,
     line_passes_filters,
+    normalize_eastern_digits,
     preprocess_src_line,
 )
 
@@ -70,6 +71,10 @@ def main() -> None:
                     help="Drop train lines matching a dev line only if len(src) >= this threshold")
     ap.add_argument("--configs-dir", default="configs")
     ap.add_argument("--data-dir", default="data")
+    ap.add_argument("--strict-pure", action="store_true",
+                    help="Enforce literal pure Franco input -> pure Arabic output (drop pairs with Latin in tgt, URLs, or other scripts)")
+    ap.add_argument("--normalize-train-digits", action="store_true",
+                    help="Normalize Eastern Arabic digits (٠-٩ -> 0-9) in training targets only (dev untouched)")
     args = ap.parse_args()
 
     configs_dir = Path(args.configs_dir)
@@ -119,7 +124,10 @@ def main() -> None:
 
             # Spotless check for dev eligibility: 0 Arabic letters + every line passes filters
             if not has_arabic_letter(src):
-                all_ok = all(line_passes_filters(sl, tl)[0] for sl, tl in zip(src_lines, tgt_lines))
+                all_ok = all(
+                    line_passes_filters(sl, tl, strict_pure=args.strict_pure)[0]
+                    for sl, tl in zip(src_lines, tgt_lines)
+                )
                 if all_ok:
                     spotless_docs.append((doc_id, len(src)))
                     doc_stats["spotless_dev_eligible"] += 1
@@ -193,9 +201,11 @@ def main() -> None:
                 src_lines = [preprocess_src_line(x) for x in src.replace("\r", "").split("\n") if x.strip()]
                 tgt_lines = [clean_tgt_line(x) for x in tgt.replace("\r", "").split("\n") if x.strip()]
                 for sl, tl in zip(src_lines, tgt_lines):
-                    ok, reason = line_passes_filters(sl, tl)
+                    ok, reason = line_passes_filters(sl, tl, strict_pure=args.strict_pure)
                     line_filter_reasons[reason] += 1
                     if ok:
+                        if args.normalize_train_digits:
+                            tl = normalize_eastern_digits(tl)
                         ftmp.write(json.dumps({"doc_id": doc_id, "src": sl, "tgt": tl}, ensure_ascii=False) + "\n")
 
             if n_seen % 100000 == 0:
@@ -241,6 +251,8 @@ def main() -> None:
     summary = {
         "seed": args.seed,
         "dataset_csv": str(args.dataset_csv),
+        "strict_pure": args.strict_pure,
+        "normalize_train_digits": args.normalize_train_digits,
         "doc_counts": dict(doc_stats),
         "splits": {
             "dev_docs": len(dev_doc_ids_written),
