@@ -110,3 +110,25 @@ def test_lossless_long_line_chunking():
     unchunked, layout0 = split_doc_into_chunks(doc, max_chunk_chars=0)
     assert len(unchunked) == 3
     assert rejoin_doc_from_chunks(unchunked, layout0) == doc
+
+
+def test_reverse_target_dataset_and_decode():
+    from collections import Counter
+    from scripts.train import _decode_pred_ids
+    from src.dataset import StreamingBucketedDataset
+    from src.tokenizers import BOS_ID, CharTokenizer, EOS_ID, PAD_ID
+
+    src_text = "ezayak ya sa7by"
+    tgt_text = "إزيك يا صاحبي"
+    tok = CharTokenizer.build(Counter(src_text + tgt_text), min_freq=1)
+    ds_fwd = StreamingBucketedDataset("unused.jsonl", tok, keep_tashkeel=True, reverse_target=False)
+    ds_rev = StreamingBucketedDataset("unused.jsonl", tok, keep_tashkeel=True, reverse_target=True)
+
+    _, fwd_ids = ds_fwd._encode_pair(src_text, tgt_text)
+    _, rev_ids = ds_rev._encode_pair(src_text, tgt_text)
+    assert rev_ids[0] == BOS_ID and rev_ids[-1] == EOS_ID
+    assert rev_ids[1:-1] == fwd_ids[1:-1][::-1]
+
+    # Simulate greedy_decode output: inner reversed IDs + EOS + trailing PAD
+    sim_pred = rev_ids[1:] + [PAD_ID, PAD_ID]
+    assert _decode_pred_ids(tok, sim_pred, reverse_target=True) == tgt_text

@@ -43,6 +43,7 @@ class StreamingBucketedDataset(IterableDataset):
         max_lines: int | None = None,
         seed: int = 42,
         keep_tashkeel: bool = False,
+        reverse_target: bool = False,
     ):
         super().__init__()
         self.jsonl_path = jsonl_path
@@ -55,6 +56,7 @@ class StreamingBucketedDataset(IterableDataset):
         self.max_lines = max_lines
         self.seed = seed
         self.keep_tashkeel = keep_tashkeel
+        self.reverse_target = reverse_target
         self.epoch = 0
 
     def set_epoch(self, epoch: int) -> None:
@@ -81,6 +83,8 @@ class StreamingBucketedDataset(IterableDataset):
             return None
         if len(src_ids) > self.max_seq_len or len(tgt_ids) > self.max_seq_len:
             return None
+        if self.reverse_target:
+            tgt_ids = [tgt_ids[0]] + tgt_ids[1:-1][::-1] + [tgt_ids[-1]]
         return src_ids, tgt_ids
 
     def _yield_batches(self, buf: list[tuple[list[int], list[int]]], rng: random.Random):

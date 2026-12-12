@@ -53,6 +53,20 @@ def get_lr(step: int, max_lr: float, warmup_steps: int, max_steps: int, min_lr_r
     return max_lr * (min_lr_ratio + (1.0 - min_lr_ratio) * cosine)
 
 
+def _decode_pred_ids(tokenizer: BaseTokenizer, ids: list[int], reverse_target: bool) -> str:
+    if not reverse_target:
+        return tokenizer.decode(ids)
+    clean = []
+    for i in ids:
+        i = int(i)
+        if i == EOS_ID:
+            break
+        if i in (PAD_ID, BOS_ID):
+            continue
+        clean.append(i)
+    return tokenizer.decode(clean[::-1])
+
+
 @torch.no_grad()
 def evaluate_dev_docs(
     model: nn.Module,
@@ -64,6 +78,7 @@ def evaluate_dev_docs(
     max_chunk_chars: int = 250,
     use_fp16: bool = False,
     keep_tashkeel: bool = False,
+    reverse_target: bool = False,
 ) -> dict:
     """Run batched greedy chunk decoding, rejoin original layouts, and score doc-level CER/WER/EM."""
     model.eval()
@@ -92,7 +107,7 @@ def evaluate_dev_docs(
         with torch.amp.autocast("cuda", enabled=amp_enabled):
             pred_ids = model.greedy_decode(src_ids, bos_id=BOS_ID, eos_id=EOS_ID, max_new_tokens=max_new)
         for orig_i, ids in zip(idx_chunk, pred_ids):
-            decoded_lines[orig_i] = tokenizer.decode(ids)
+            decoded_lines[orig_i] = _decode_pred_ids(tokenizer, ids, reverse_target)
 
     preds, refs = [], []
     for doc, (start, end, layout) in zip(dev_docs, doc_layouts):
@@ -176,6 +191,7 @@ def save_checkpoint(
             "sampling_alpha": args.sampling_alpha,
             "max_seq_len": args.max_seq_len,
             "keep_tashkeel": args.keep_tashkeel,
+            "reverse_target": args.reverse_target,
             "model_config": model_cfg,
         },
     }
@@ -197,6 +213,7 @@ def save_checkpoint(
         "lr": args.lr,
         "max_steps": args.max_steps,
         "keep_tashkeel": args.keep_tashkeel,
+        "reverse_target": args.reverse_target,
         "init_from": args.init_from,
         "step": step,
         "epoch": epoch,
@@ -241,6 +258,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--keep-tashkeel", action="store_true",
                     help="Preserve Arabic tashkeel/diacritics during training and raw dev CER evaluation")
+    ap.add_argument("--reverse-target", action="store_true",
+                    help="Train R2L (end-to-start) by reversing target token IDs; reversed back during eval/decode")
     ap.add_argument("--init-from", default=None,
                     help="Warm-start model weights from a checkpoint (fresh optimizer/LR schedule; supports extended vocab)")
     ap.add_argument("--resume", default=None, help="Path to checkpoint (e.g. outputs/.../last.pt)")
@@ -318,6 +337,7 @@ def main() -> None:
         max_lines=args.max_train_lines,
         seed=args.seed,
         keep_tashkeel=args.keep_tashkeel,
+        reverse_target=args.reverse_target,
     )
 
     log_path = out_dir / "train_log.jsonl"
@@ -393,6 +413,7 @@ def main() -> None:
                     max_chunk_chars=args.max_chunk_chars,
                     use_fp16=args.fp16,
                     keep_tashkeel=args.keep_tashkeel,
+                    reverse_target=args.reverse_target,
                 )
                 cer = metrics["cer"]
                 print(

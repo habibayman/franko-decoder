@@ -70,11 +70,14 @@ def main() -> None:
     ap.add_argument("--max-seq-len", type=int, default=384)
     ap.add_argument("--max-chunk-chars", type=int, default=250,
                     help="Losslessly split long lines > N chars before decoding (0 disables chunking)")
+    ap.add_argument("--reverse-target", action="store_true",
+                    help="Reverse decoded target token IDs (auto-enabled if checkpoint meta has reverse_target=True)")
     ap.add_argument("--fp16", action="store_true")
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     state_dict, meta = load_averaged_state(args.ckpt, device)
+    reverse_target = bool(args.reverse_target or meta.get("reverse_target", False))
     tok_path = args.tokenizer or meta["tokenizer"]
     tokenizer = load_tokenizer(tok_path)
 
@@ -98,7 +101,8 @@ def main() -> None:
     t0 = time.time()
     use_amp = args.fp16 and device.type == "cuda"
     print(
-        f"Decoding {len(docs):,} docs ({len(all_lines):,} lines) | beam={args.beam_size} | device={device}",
+        f"Decoding {len(docs):,} docs ({len(all_lines):,} lines) | beam={args.beam_size} | "
+        f"reverse_target={reverse_target} | device={device}",
         flush=True,
     )
     for pos in tqdm(range(0, len(order), args.batch_lines), desc="Decoding"):
@@ -118,7 +122,18 @@ def main() -> None:
             else:
                 pred_ids = model.greedy_decode(src_ids, bos_id=BOS_ID, eos_id=EOS_ID, max_new_tokens=max_new)
         for orig_i, ids in zip(idx_chunk, pred_ids):
-            decoded_lines[orig_i] = tokenizer.decode(ids)
+            if reverse_target:
+                clean = []
+                for tok_i in ids:
+                    tok_i = int(tok_i)
+                    if tok_i == EOS_ID:
+                        break
+                    if tok_i in (PAD_ID, BOS_ID):
+                        continue
+                    clean.append(tok_i)
+                decoded_lines[orig_i] = tokenizer.decode(clean[::-1])
+            else:
+                decoded_lines[orig_i] = tokenizer.decode(ids)
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
