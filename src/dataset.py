@@ -42,6 +42,7 @@ class StreamingBucketedDataset(IterableDataset):
         bucket_buffer: int = 4096,
         max_lines: int | None = None,
         seed: int = 42,
+        keep_tashkeel: bool = False,
     ):
         super().__init__()
         self.jsonl_path = jsonl_path
@@ -53,6 +54,7 @@ class StreamingBucketedDataset(IterableDataset):
         self.bucket_buffer = bucket_buffer
         self.max_lines = max_lines
         self.seed = seed
+        self.keep_tashkeel = keep_tashkeel
         self.epoch = 0
 
     def set_epoch(self, epoch: int) -> None:
@@ -67,8 +69,9 @@ class StreamingBucketedDataset(IterableDataset):
             sampling=use_sampling,
             alpha=self.sampling_alpha,
         )
+        tgt_clean = tgt.replace("\r", "").strip() if self.keep_tashkeel else clean_tgt_line(tgt)
         tgt_ids = self.tokenizer.encode(
-            clean_tgt_line(tgt),
+            tgt_clean,
             add_bos=True,
             add_eos=True,
             sampling=(use_sampling and self.sample_target),

@@ -124,3 +124,24 @@ def test_kaggle_notebook_generator_v2(tmp_path: Path):
     assert "--sp-vocab 2000" in joined
     assert "--strict-pure" in joined
     assert "_bundle.zip" in joined
+
+
+def test_init_from_vocab_extension(tmp_path: Path):
+    from scripts.train import load_init_weights
+
+    old_m = build_model("transformer_v2", "small", vocab_size=198, pad_id=PAD_ID)
+    ckpt_p = tmp_path / "old.pt"
+    torch.save({"model_state": old_m.state_dict()}, ckpt_p)
+
+    new_m = build_model("transformer_v2", "small", vocab_size=206, pad_id=PAD_ID)
+    load_init_weights(new_m, ckpt_p, torch.device("cpu"))
+
+    assert torch.equal(new_m.embed.weight[:198], old_m.embed.weight)
+    assert new_m.lm_head.weight.data_ptr() == new_m.embed.weight.data_ptr()
+    src = torch.tensor([[5, 6, 200, EOS_ID]], dtype=torch.long)
+    tgt = torch.tensor([[BOS_ID, 201, 202]], dtype=torch.long)
+    assert new_m(src, tgt).shape == (1, 3, 206)
+
+    base_v2 = build_model("transformer_v2", "base", vocab_size=206, pad_id=PAD_ID)
+    n_base = count_parameters(base_v2)
+    assert 38_000_000 <= n_base <= 44_000_000, f"Unexpected base_v2 char params: {n_base}"

@@ -17,6 +17,7 @@ TRANSFORMER_PRESETS: dict[str, dict] = {
 # Encoder-heavy presets with SwiGLU (~2.75x d_model, rounded to 64) + RoPE + RMSNorm + KV-cache
 TRANSFORMER_V2_PRESETS: dict[str, dict] = {
     "small": dict(d_model=256, n_heads=4, d_ff=704, enc_layers=6, dec_layers=3, dropout=0.1),
+    "medium": dict(d_model=384, n_heads=6, d_ff=1024, enc_layers=6, dec_layers=3, dropout=0.1),
     "base": dict(d_model=512, n_heads=8, d_ff=1408, enc_layers=8, dec_layers=4, dropout=0.1),
     "large": dict(d_model=768, n_heads=12, d_ff=2048, enc_layers=8, dec_layers=6, dropout=0.1),
 }

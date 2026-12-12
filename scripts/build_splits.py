@@ -75,6 +75,8 @@ def main() -> None:
                     help="Enforce literal pure Franco input -> pure Arabic output (drop pairs with Latin in tgt, URLs, or other scripts)")
     ap.add_argument("--normalize-train-digits", action="store_true",
                     help="Normalize Eastern Arabic digits (٠-٩ -> 0-9) in training targets only (dev untouched)")
+    ap.add_argument("--keep-tashkeel", action="store_true",
+                    help="Preserve Arabic tashkeel/diacritics on target lines instead of stripping them")
     args = ap.parse_args()
 
     configs_dir = Path(args.configs_dir)
@@ -114,7 +116,8 @@ def main() -> None:
                 continue
 
             src_lines = [preprocess_src_line(x) for x in src.replace("\r", "").split("\n") if x.strip()]
-            tgt_lines = [clean_tgt_line(x) for x in tgt.replace("\r", "").split("\n") if x.strip()]
+            tgt_fn = (lambda s: s.replace("\r", "").strip()) if args.keep_tashkeel else clean_tgt_line
+            tgt_lines = [tgt_fn(x) for x in tgt.replace("\r", "").split("\n") if x.strip()]
             if not src_lines or len(src_lines) != len(tgt_lines):
                 doc_stats["dropped_nl_mismatch"] += 1
                 continue
@@ -199,7 +202,8 @@ def main() -> None:
             else:
                 train_doc_ids_seen.add(doc_id)
                 src_lines = [preprocess_src_line(x) for x in src.replace("\r", "").split("\n") if x.strip()]
-                tgt_lines = [clean_tgt_line(x) for x in tgt.replace("\r", "").split("\n") if x.strip()]
+                tgt_fn = (lambda s: s.replace("\r", "").strip()) if args.keep_tashkeel else clean_tgt_line
+                tgt_lines = [tgt_fn(x) for x in tgt.replace("\r", "").split("\n") if x.strip()]
                 for sl, tl in zip(src_lines, tgt_lines):
                     ok, reason = line_passes_filters(sl, tl, strict_pure=args.strict_pure)
                     line_filter_reasons[reason] += 1
@@ -253,6 +257,7 @@ def main() -> None:
         "dataset_csv": str(args.dataset_csv),
         "strict_pure": args.strict_pure,
         "normalize_train_digits": args.normalize_train_digits,
+        "keep_tashkeel": args.keep_tashkeel,
         "doc_counts": dict(doc_stats),
         "splits": {
             "dev_docs": len(dev_doc_ids_written),

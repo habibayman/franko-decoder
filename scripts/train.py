@@ -63,6 +63,7 @@ def evaluate_dev_docs(
     max_seq_len: int = 384,
     max_chunk_chars: int = 250,
     use_fp16: bool = False,
+    keep_tashkeel: bool = False,
 ) -> dict:
     """Run batched greedy chunk decoding, rejoin original layouts, and score doc-level CER/WER/EM."""
     model.eval()
@@ -96,10 +97,38 @@ def evaluate_dev_docs(
     preds, refs = [], []
     for doc, (start, end, layout) in zip(dev_docs, doc_layouts):
         pred_doc = rejoin_doc_from_chunks(decoded_lines[start:end], layout)
-        preds.append(strip_tashkeel_and_tatweel(pred_doc))
-        refs.append(strip_tashkeel_and_tatweel(doc["Egyptian"]))
+        if keep_tashkeel:
+            preds.append(pred_doc)
+            refs.append(doc["Egyptian"])
+        else:
+            preds.append(strip_tashkeel_and_tatweel(pred_doc))
+            refs.append(strip_tashkeel_and_tatweel(doc["Egyptian"]))
 
     return compute_metrics(preds, refs)
+
+
+def load_init_weights(model: nn.Module, ckpt_path: str | Path, device: torch.device) -> None:
+    """Warm-start model weights from a checkpoint, supporting prefix-extended vocabularies."""
+    ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    src_state = ckpt["model_state"]
+    dst_state = model.state_dict()
+    loaded = {}
+    for k, v in src_state.items():
+        if k not in dst_state:
+            continue
+        if v.shape == dst_state[k].shape:
+            loaded[k] = v.to(dst_state[k].dtype)
+        elif k in ("embed.weight", "lm_head.weight") and v.ndim == 2 and v.size(1) == dst_state[k].size(1) and v.size(0) < dst_state[k].size(0):
+            # Copy old vocab rows into [0:old_v], keeping newly appended rows randomly initialized
+            merged = dst_state[k].clone()
+            merged[: v.size(0)] = v.to(merged.dtype)
+            loaded[k] = merged
+        else:
+            raise ValueError(f"Incompatible shape for {k}: ckpt {tuple(v.shape)} vs model {tuple(dst_state[k].shape)}")
+    model.load_state_dict(loaded, strict=True)
+    # Re-tie lm_head.weight to embed.weight if model ties them
+    if hasattr(model, "lm_head") and hasattr(model, "embed"):
+        model.lm_head.weight = model.embed.weight
 
 
 def load_dev_subset(dev_file: str, ids_file: str | None, max_docs: int | None) -> list[dict]:
@@ -146,6 +175,7 @@ def save_checkpoint(
             "tokenizer": str(args.tokenizer),
             "sampling_alpha": args.sampling_alpha,
             "max_seq_len": args.max_seq_len,
+            "keep_tashkeel": args.keep_tashkeel,
             "model_config": model_cfg,
         },
     }
@@ -166,6 +196,8 @@ def save_checkpoint(
         "grad_accum": args.grad_accum,
         "lr": args.lr,
         "max_steps": args.max_steps,
+        "keep_tashkeel": args.keep_tashkeel,
+        "init_from": args.init_from,
         "step": step,
         "epoch": epoch,
         "best_cer_pct": round(best_cer * 100, 4) if best_cer < 1e9 else None,
@@ -178,7 +210,7 @@ def save_checkpoint(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="transformer", choices=list(AVAILABLE_MODELS))
-    ap.add_argument("--size", default="small", choices=["small", "base", "large"])
+    ap.add_argument("--size", default="small", choices=["small", "medium", "base", "large"])
     ap.add_argument("--tokenizer", default="data/tokenizers/sp_bpe_4k.model")
     ap.add_argument("--sampling-alpha", type=float, default=0.1,
                     help="BPE-dropout p (for BPE) or Unigram alpha (0.0 disables sampling)")
@@ -207,6 +239,10 @@ def main() -> None:
     ap.add_argument("--eval-batch-lines", type=int, default=32)
     ap.add_argument("--save-every", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--keep-tashkeel", action="store_true",
+                    help="Preserve Arabic tashkeel/diacritics during training and raw dev CER evaluation")
+    ap.add_argument("--init-from", default=None,
+                    help="Warm-start model weights from a checkpoint (fresh optimizer/LR schedule; supports extended vocab)")
     ap.add_argument("--resume", default=None, help="Path to checkpoint (e.g. outputs/.../last.pt)")
     ap.add_argument("--output-dir", default="outputs/transformer_small_bpe4k")
     args = ap.parse_args()
@@ -264,6 +300,9 @@ def main() -> None:
         epoch = int(ckpt.get("epoch", 0))
         best_cer = float(ckpt.get("best_cer", float("inf")))
         print(f"Resumed from {args.resume} at step={step}, epoch={epoch}, best_cer={best_cer*100:.2f}%", flush=True)
+    elif args.init_from and Path(args.init_from).exists():
+        load_init_weights(model, args.init_from, device)
+        print(f"Warm-started weights from {args.init_from} (fresh optimizer & LR schedule)", flush=True)
 
     dev_docs = load_dev_subset(args.dev_file, args.dev_fast_ids, args.dev_max_docs)
     print(f"Loaded {len(dev_docs)} dev docs for periodic evaluation.", flush=True)
@@ -278,6 +317,7 @@ def main() -> None:
         bucket_buffer=args.bucket_buffer,
         max_lines=args.max_train_lines,
         seed=args.seed,
+        keep_tashkeel=args.keep_tashkeel,
     )
 
     log_path = out_dir / "train_log.jsonl"
@@ -352,6 +392,7 @@ def main() -> None:
                     max_seq_len=args.max_seq_len,
                     max_chunk_chars=args.max_chunk_chars,
                     use_fp16=args.fp16,
+                    keep_tashkeel=args.keep_tashkeel,
                 )
                 cer = metrics["cer"]
                 print(

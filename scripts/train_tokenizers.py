@@ -110,6 +110,10 @@ def main() -> None:
     ap.add_argument("--sample-lines", type=int, default=250_000,
                     help="Number of train pairs sampled for fast tokenizer training (500k joint lines)")
     ap.add_argument("--sp-vocab", type=int, default=4000)
+    ap.add_argument("--keep-tashkeel", action="store_true",
+                    help="Preserve Arabic tashkeel/diacritics when building tokenizers")
+    ap.add_argument("--extend-char-vocab", default=None,
+                    help="Optional existing char_vocab.json to extend (appends new chars at the end, preserving old IDs)")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -138,7 +142,7 @@ def main() -> None:
                 continue
             rec = json.loads(raw)
             s = rec["src"]
-            t = clean_tgt_line(rec["tgt"])
+            t = rec["tgt"].replace("\r", "").strip() if args.keep_tashkeel else clean_tgt_line(rec["tgt"])
             fout.write(s + "\n" + t + "\n")
             char_counts.update(s)
             char_counts.update(t)
@@ -149,7 +153,18 @@ def main() -> None:
     print(f"  Sampled {written_pairs:,} pairs ({written_pairs*2:,} lines) in {time.time()-t0:.1f}s", file=sys.stderr)
 
     # 1. Char & Word vocabs
-    char_tok = CharTokenizer.build(char_counts, min_freq=20)
+    if args.extend_char_vocab:
+        old_data = json.loads(Path(args.extend_char_vocab).read_text(encoding="utf-8"))
+        base_itos = list(old_data["itos"])
+        base_set = set(base_itos)
+        extra_chars = [
+            ch for ch, n in sorted(char_counts.items(), key=lambda x: (-x[1], x[0]))
+            if n >= 20 and ch not in base_set
+        ]
+        char_tok = CharTokenizer(base_itos + extra_chars)
+        print(f"  Extended char vocab: {len(base_itos)} -> {char_tok.vocab_size} (+{len(extra_chars)} chars: {extra_chars})", file=sys.stderr)
+    else:
+        char_tok = CharTokenizer.build(char_counts, min_freq=20)
     char_path = out_dir / "char_vocab.json"
     char_tok.save(char_path)
 
@@ -178,7 +193,8 @@ def main() -> None:
         for raw in f:
             doc = json.loads(raw)
             sl = [preprocess_src_line(x) for x in doc["Franco"].replace("\r", "").split("\n") if x.strip()]
-            tl = [clean_tgt_line(x) for x in doc["Egyptian"].replace("\r", "").split("\n") if x.strip()]
+            tgt_fn = (lambda s: s.replace("\r", "").strip()) if args.keep_tashkeel else clean_tgt_line
+            tl = [tgt_fn(x) for x in doc["Egyptian"].replace("\r", "").split("\n") if x.strip()]
             for a, b in zip(sl, tl):
                 dev_pairs.append((a, b))
                 if len(dev_pairs) >= 2000:

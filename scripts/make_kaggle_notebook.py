@@ -65,6 +65,8 @@ def build_notebook(args: argparse.Namespace) -> dict:
     run_name = f"{args.model}_{args.size}_{Path(args.tokenizer).stem}"
     if args.strict_pure:
         run_name += "_v2pure"
+    if args.keep_tashkeel:
+        run_name += "_tashkeel"
     data_dir = args.data_dir.rstrip("/")
     configs_dir = args.configs_dir.rstrip("/")
     tok_dir = f"{data_dir}/tokenizers"
@@ -95,6 +97,8 @@ print("Extracted repo into:", os.getcwd())"""
         split_extra += " --strict-pure"
     if args.normalize_train_digits:
         split_extra += " --normalize-train-digits"
+    if args.keep_tashkeel:
+        split_extra += " --keep-tashkeel"
 
     splits_code = f"""import glob, os
 matches = glob.glob("/kaggle/input/**/dataset.csv", recursive=True)
@@ -111,6 +115,7 @@ if not os.path.exists("{data_dir}/train_lines.jsonl"):
 else:
     print("Splits already exist in {data_dir}, skipping build_splits.py")"""
 
+    tok_extra = " --keep-tashkeel" if args.keep_tashkeel else ""
     tok_code = f"""import os
 if not os.path.exists("{tok_rel}"):
     !python scripts/train_tokenizers.py \\
@@ -118,9 +123,17 @@ if not os.path.exists("{tok_rel}"):
         --dev {data_dir}/dev_docs.jsonl \\
         --out-dir {tok_dir} \\
         --sp-vocab {args.sp_vocab} \\
-        --sample-lines {args.tok_sample_lines}
+        --sample-lines {args.tok_sample_lines}{tok_extra}
 else:
     print("Tokenizer already exists: {tok_rel}")"""
+
+    extra_train_flags = ""
+    if args.dropout is not None:
+        extra_train_flags += f" \\\n    --dropout {args.dropout}"
+    if args.label_smoothing is not None:
+        extra_train_flags += f" \\\n    --label-smoothing {args.label_smoothing}"
+    if args.keep_tashkeel:
+        extra_train_flags += " \\\n    --keep-tashkeel"
 
     train_code = f"""import os
 OUT_DIR = "outputs/{run_name}"
@@ -142,22 +155,23 @@ RESUME_FLAG = f"--resume {{OUT_DIR}}/last.pt" if os.path.exists(f"{{OUT_DIR}}/la
     --warmup-steps {args.warmup_steps} \\
     --max-steps {args.max_steps} \\
     --eval-every {args.eval_every} \\
-    --save-every {args.save_every} \\
+    --save-every {args.save_every}{extra_train_flags} \\
     --fp16 \\
     --output-dir "{{OUT_DIR}}" \\
     {{RESUME_FLAG}}"""
 
+    eval_extra = " --keep-tashkeel" if args.keep_tashkeel else ""
     eval_code = f"""OUT_DIR = "outputs/{run_name}"
 !python scripts/decode.py \\
     --ckpt "{{OUT_DIR}}/best.pt" \\
     --tokenizer {tok_rel} \\
     --input {data_dir}/dev_docs.jsonl \\
     --out "{{OUT_DIR}}/dev_preds_beam4.jsonl" \\
-    --beam-size 4 --batch-lines 64 --max-chunk-chars {args.max_chunk_chars} --fp16
+    --beam-size 4 --batch-lines 64 --max-seq-len {args.max_seq_len} --max-chunk-chars {args.max_chunk_chars} --fp16
 
 !python scripts/evaluate.py \\
     --gold {data_dir}/dev_docs.jsonl \\
-    --pred "{{OUT_DIR}}/dev_preds_beam4.jsonl" """
+    --pred "{{OUT_DIR}}/dev_preds_beam4.jsonl"{eval_extra}"""
 
     zip_code = f"""import os, zipfile
 OUT_DIR = "outputs/{run_name}"
@@ -214,11 +228,12 @@ print(f"Bundle ready: {{BUNDLE_PATH}} ({{os.path.getsize(BUNDLE_PATH)/1e6:.1f}} 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="transformer", choices=["transformer", "transformer_v2"])
-    ap.add_argument("--size", default="base", choices=["small", "base", "large"])
+    ap.add_argument("--size", default="base", choices=["small", "medium", "base", "large"])
     ap.add_argument("--tokenizer", default="sp_bpe_4k.model")
     ap.add_argument("--sp-vocab", type=int, default=4000)
     ap.add_argument("--strict-pure", action="store_true")
     ap.add_argument("--normalize-train-digits", action="store_true")
+    ap.add_argument("--keep-tashkeel", action="store_true")
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--configs-dir", default="configs")
     ap.add_argument("--sampling-alpha", type=float, default=0.1)
@@ -228,6 +243,8 @@ def main() -> None:
     ap.add_argument("--max-chunk-chars", type=int, default=250)
     ap.add_argument("--grad-accum", type=int, default=2)
     ap.add_argument("--lr", type=float, default=5e-4)
+    ap.add_argument("--dropout", type=float, default=None)
+    ap.add_argument("--label-smoothing", type=float, default=None)
     ap.add_argument("--warmup-steps", type=int, default=3000)
     ap.add_argument("--max-steps", type=int, default=40000)
     ap.add_argument("--eval-every", type=int, default=2500)
