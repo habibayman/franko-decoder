@@ -174,3 +174,18 @@ def test_transformer_v2_beam_nbest_and_scoring():
     )
     assert len(s_fwd) == 2 and len(s_rev) == 2
     assert all(isinstance(v, float) and v <= 0.0 for v in s_fwd + s_rev)
+
+
+def test_bilstm_ctc_loss_and_decode():
+    model = build_model("bilstm_ctc", "base", vocab_size=203, pad_id=PAD_ID)
+    n_params = count_parameters(model)
+    assert 5_500_000 <= n_params <= 7_500_000, f"Unexpected BiLSTM-CTC base params: {n_params}"
+
+    src = torch.tensor([[5, 6, 7, 8, 9, EOS_ID], [5, 6, 7, EOS_ID, PAD_ID, PAD_ID]], dtype=torch.long)
+    tgt = torch.tensor([[BOS_ID, 10, 11, 12, EOS_ID], [BOS_ID, 10, 11, EOS_ID, PAD_ID]], dtype=torch.long)
+    loss = model.ctc_loss(src, tgt, eos_id=EOS_ID)
+    assert torch.isfinite(loss) and loss.item() > 0.0
+    loss.backward()
+
+    preds = model.greedy_decode(src, bos_id=BOS_ID, eos_id=EOS_ID, max_new_tokens=32)
+    assert len(preds) == 2 and all(seq[-1] == EOS_ID for seq in preds)

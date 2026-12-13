@@ -3,10 +3,18 @@ from __future__ import annotations
 
 import torch.nn as nn
 
+from src.models.bilstm_ctc import BiLSTMCTC, BiLSTMCTCConfig
 from src.models.transformer import Seq2SeqTransformer, TransformerConfig
 from src.models.transformer_v2 import Seq2SeqTransformerV2, TransformerV2Config
 
-AVAILABLE_MODELS: tuple[str, ...] = ("transformer", "transformer_v2")
+AVAILABLE_MODELS: tuple[str, ...] = ("transformer", "transformer_v2", "bilstm_ctc")
+
+BILSTM_CTC_PRESETS: dict[str, dict] = {
+    "small": dict(emb_dim=128, hidden_dim=256, num_layers=2, dropout=0.2, upsample=2),
+    "medium": dict(emb_dim=128, hidden_dim=320, num_layers=3, dropout=0.2, upsample=2),
+    "base": dict(emb_dim=128, hidden_dim=320, num_layers=3, dropout=0.2, upsample=2),
+    "large": dict(emb_dim=192, hidden_dim=448, num_layers=3, dropout=0.2, upsample=2),
+}
 
 TRANSFORMER_PRESETS: dict[str, dict] = {
     "small": dict(d_model=256, n_heads=4, d_ff=1024, enc_layers=4, dec_layers=3, dropout=0.1),
@@ -48,6 +56,14 @@ def build_model(
             kw["dropout"] = dropout
         cfg = TransformerV2Config(vocab_size=vocab_size, pad_id=pad_id, **kw)
         return Seq2SeqTransformerV2(cfg)
+    if model_name == "bilstm_ctc":
+        if size not in BILSTM_CTC_PRESETS:
+            raise ValueError(f"Unknown bilstm_ctc size '{size}'. Choose from {list(BILSTM_CTC_PRESETS)}")
+        kw = dict(BILSTM_CTC_PRESETS[size])
+        if dropout is not None:
+            kw["dropout"] = dropout
+        cfg = BiLSTMCTCConfig(vocab_size=vocab_size, pad_id=pad_id, **kw)
+        return BiLSTMCTC(cfg)
     raise ValueError(f"Unknown model '{model_name}'. Available: {list(AVAILABLE_MODELS)}")
 
 

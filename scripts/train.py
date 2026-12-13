@@ -357,8 +357,11 @@ def main() -> None:
             tgt_out = tgt_ids[:, 1:]
 
             with torch.amp.autocast("cuda", enabled=use_amp):
-                logits = model(src_ids, tgt_in)
-                loss = criterion(logits.reshape(-1, logits.size(-1)), tgt_out.reshape(-1))
+                if args.model == "bilstm_ctc":
+                    loss = model.ctc_loss(src_ids, tgt_ids, eos_id=EOS_ID)
+                else:
+                    logits = model(src_ids, tgt_in)
+                    loss = criterion(logits.reshape(-1, logits.size(-1)), tgt_out.reshape(-1))
                 scaled_loss = loss / args.grad_accum
 
             scaler.scale(scaled_loss).backward()
