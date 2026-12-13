@@ -169,3 +169,19 @@ def test_bidir_reranker_features_and_cv():
     preds = predict_reranked_chunks(model, rows, l2r_beam=2, r2l_beam=2)
     assert len(preds) == len(rows)
     assert cv_cer >= 0.0
+
+    # Verify 3-judge (with CTC) produces 43 features and keeps CTC-only candidate
+    from collections import Counter
+    import torch
+    from src.models import build_model
+    from src.reranker import score_candidates_ctc
+    from src.tokenizers import CharTokenizer, PAD_ID
+
+    tok = CharTokenizer.build(Counter("ezayak ya sa7by إزيك يا صاحبي"), min_freq=1)
+    ctc_m = build_model("bilstm_ctc", "small", vocab_size=tok.vocab_size, pad_id=PAD_ID)
+    ctc_sc = score_candidates_ctc(ctc_m, tok, ["ezayak ya sa7by"], [rows[0]["cands"]], torch.device("cpu"), fp16=False)
+    assert len(ctc_sc) == 1 and len(ctc_sc[0]) == 3
+    row3 = {**rows[0], "ctc": ctc_sc[0], "is_ctc": [0, 0, 1]}
+    idx3 = filter_candidate_indices(row3, l2r_beam=1, r2l_beam=1)
+    assert 2 in idx3
+    assert build_bidir_features(row3, idx3).shape == (len(idx3), 43)
