@@ -52,7 +52,7 @@ def main():
     parser.add_argument("--train", required=True)
     parser.add_argument("--dev", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--model", choices=["transformer_v2", "ctc"], default="transformer_v2")
+    parser.add_argument("--model", choices=["transformer_v2", "transformer_v2_48m", "ctc"], default="transformer_v2")
     parser.add_argument("--init")
     parser.add_argument("--reverse-tgt", action="store_true")
     parser.add_argument("--minutes", type=float, default=360.0)
@@ -65,6 +65,7 @@ def main():
     parser.add_argument("--eval-every", type=int, default=1000)
     parser.add_argument("--save-every", type=float, default=30.0)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--bf16", action="store_true")
     args = parser.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -102,7 +103,8 @@ def main():
     print(f"{args.model} | train={len(train_pairs):,} | params={nparams/1e6:.2f}M | reverse={args.reverse_tgt}", flush=True)
 
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
-    scaler = torch.amp.GradScaler(enabled=(device.type == "cuda"))
+    amp_dtype = torch.bfloat16 if args.bf16 else torch.float16
+    scaler = torch.amp.GradScaler(enabled=(device.type == "cuda" and not args.bf16))
     ds = PairDataset(train_pairs)
     budget = args.minutes * 60.0
     warm = 500 if args.init else (2500 // max(1, args.grad_accum))
@@ -129,7 +131,7 @@ def main():
                 break
             batch = to_device(batch, device)
             tgt = tgt.to(device, non_blocking=True)
-            with torch.autocast("cuda", dtype=torch.float16, enabled=(device.type == "cuda")):
+            with torch.autocast("cuda", dtype=amp_dtype, enabled=(device.type == "cuda")):
                 loss = model.loss(batch, tgt)
             acc_loss += loss.item()
             scaler.scale(loss / ga).backward()

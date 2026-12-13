@@ -360,6 +360,8 @@ def build_model(kind, src_vocab, tgt_vocab_size):
     inp = CharEmb(len(src_vocab.itos), src_vocab.emb)
     if kind == "transformer_v2":
         return TransformerV2(inp, tgt_vocab_size)
+    if kind == "transformer_v2_48m":
+        return TransformerV2(inp, tgt_vocab_size, d=512, heads=8, ff=1536, enc_layers=8, dec_layers=4, drop=0.1)
     if kind == "ctc":
         return CTCModel(inp, tgt_vocab_size)
     raise ValueError(f"Unsupported model kind: {kind}")

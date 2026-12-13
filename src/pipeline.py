@@ -31,9 +31,9 @@ class BidirEnsemble:
         # generate candidates from l2r beam-5, r2l greedy, and ctc greedy
         srcs = [s for s, _ in pairs]
         l2r_nb = translate(*self.l2r, pairs, self.device, beam=self.beam, nbest=self.beam,
-                           max_tokens=48000, arabic_only=self.arabic_only)
+                           max_tokens=36000, arabic_only=self.arabic_only)
         r2l_hyp = translate(*self.r2l, pairs, self.device, beam=1,
-                            max_tokens=48000, arabic_only=self.arabic_only)
+                            max_tokens=36000, arabic_only=self.arabic_only)
         ctc_hyp = translate(*self.ctc, pairs, self.device, beam=1,
                             max_tokens=16000, arabic_only=self.arabic_only)
 
