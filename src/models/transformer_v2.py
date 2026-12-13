@@ -370,9 +370,13 @@ class Seq2SeqTransformerV2(nn.Module):
         beam_size: int = 4,
         max_new_tokens: int = 384,
         length_penalty: float = 0.6,
-    ) -> list[list[int]]:
+        return_nbest: bool = False,
+    ) -> list[list[int]] | list[list[tuple[float, list[int]]]]:
         if beam_size <= 1:
-            return self.greedy_decode(src_ids, bos_id=bos_id, eos_id=eos_id, max_new_tokens=max_new_tokens)
+            greedy = self.greedy_decode(src_ids, bos_id=bos_id, eos_id=eos_id, max_new_tokens=max_new_tokens)
+            if return_nbest:
+                return [[(0.0, seq)] for seq in greedy]
+            return greedy
 
         self.eval()
         device = src_ids.device
@@ -445,6 +449,16 @@ class Seq2SeqTransformerV2(nn.Module):
                 break
 
         lp = ((5.0 + lengths.float()) / 6.0) ** length_penalty
-        best_beam = (scores / lp).argmax(dim=-1)
+        norm_scores = scores / lp
         ys = ys.view(B, K, -1)
+        if return_nbest:
+            order = norm_scores.argsort(dim=-1, descending=True)
+            out: list[list[tuple[float, list[int]]]] = []
+            for b in range(B):
+                hyps = []
+                for idx in order[b].tolist():
+                    hyps.append((float(norm_scores[b, idx].item()), ys[b, idx, 1:].tolist()))
+                out.append(hyps)
+            return out
+        best_beam = norm_scores.argmax(dim=-1)
         return [ys[b, best_beam[b], 1:].tolist() for b in range(B)]

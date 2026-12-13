@@ -145,3 +145,32 @@ def test_init_from_vocab_extension(tmp_path: Path):
     base_v2 = build_model("transformer_v2", "base", vocab_size=206, pad_id=PAD_ID)
     n_base = count_parameters(base_v2)
     assert 38_000_000 <= n_base <= 44_000_000, f"Unexpected base_v2 char params: {n_base}"
+
+
+def test_transformer_v2_beam_nbest_and_scoring():
+    from collections import Counter
+    from src.reranker import score_candidates_seq2seq
+    from src.tokenizers import CharTokenizer
+
+    tok = CharTokenizer.build(Counter("ezayak ya sa7by إزيك يا صاحبي"), min_freq=1)
+    model = build_model("transformer_v2", "small", vocab_size=tok.vocab_size, pad_id=PAD_ID)
+    model.eval()
+
+    src_ids = torch.tensor(
+        [tok.encode("ezayak", add_bos=False, add_eos=True)],
+        dtype=torch.long,
+    )
+    top1 = model.beam_decode(src_ids, bos_id=BOS_ID, eos_id=EOS_ID, beam_size=3, max_new_tokens=10, return_nbest=False)
+    nbest = model.beam_decode(src_ids, bos_id=BOS_ID, eos_id=EOS_ID, beam_size=3, max_new_tokens=10, return_nbest=True)
+    assert len(nbest) == 1 and len(nbest[0]) == 3
+    assert nbest[0][0][1] == top1[0]
+    assert nbest[0][0][0] >= nbest[0][1][0] >= nbest[0][2][0]
+
+    s_fwd = score_candidates_seq2seq(
+        model, tok, ["ezayak", "ezayak"], ["إزيك", "يا"], torch.device("cpu"), reverse_target=False, fp16=False
+    )
+    s_rev = score_candidates_seq2seq(
+        model, tok, ["ezayak", "ezayak"], ["إزيك", "يا"], torch.device("cpu"), reverse_target=True, fp16=False
+    )
+    assert len(s_fwd) == 2 and len(s_rev) == 2
+    assert all(isinstance(v, float) and v <= 0.0 for v in s_fwd + s_rev)

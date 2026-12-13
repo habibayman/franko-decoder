@@ -132,3 +132,40 @@ def test_reverse_target_dataset_and_decode():
     # Simulate greedy_decode output: inner reversed IDs + EOS + trailing PAD
     sim_pred = rev_ids[1:] + [PAD_ID, PAD_ID]
     assert _decode_pred_ids(tok, sim_pred, reverse_target=True) == tgt_text
+
+
+def test_bidir_reranker_features_and_cv():
+    from src.reranker import (
+        build_bidir_features,
+        filter_candidate_indices,
+        fit_gbdt_cv,
+        make_doc_folds,
+        predict_reranked_chunks,
+    )
+
+    rows = []
+    for doc_i in range(10):
+        rows.append({
+            "doc_id": f"doc_{doc_i}",
+            "src": "ezayak ya sa7by",
+            "ref": "إزيك يا صاحبي",
+            "cands": ["ازيك يا صحبي", "إزيك يا صاحبي", "ازيك يا صاحبي"],
+            "l2r": [-0.15, -0.18, -0.30],
+            "r2l": [-0.28, -0.12, -0.25],
+            "l2r_rank": [0, 1, 2],
+            "r2l_rank": [1, 0, -1],
+        })
+    idx = filter_candidate_indices(rows[0], l2r_beam=2, r2l_beam=1)
+    assert idx == [0, 1]
+    feats = build_bidir_features(rows[0], idx)
+    assert feats.shape == (2, 34)
+
+    folds = make_doc_folds([r["doc_id"] for r in rows], n_folds=2, seed=42)
+    assert set(folds[0]).isdisjoint(set(folds[1]))
+    model, cfg, cv_cer = fit_gbdt_cv(
+        rows, folds, l2r_beam=2, r2l_beam=2,
+        grid=[dict(loss="squared_error", max_iter=20, learning_rate=0.1, max_leaf_nodes=7, l2_regularization=1.0)],
+    )
+    preds = predict_reranked_chunks(model, rows, l2r_beam=2, r2l_beam=2)
+    assert len(preds) == len(rows)
+    assert cv_cer >= 0.0
