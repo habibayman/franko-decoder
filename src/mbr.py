@@ -16,6 +16,7 @@ def mbr_select(
     length_guard: bool = True,
     min_src_len: int = 40,
     min_ratio: float = 0.60,
+    max_ratio: float = 1.05,
     ok_lo: float = 0.65,
     ok_hi: float = 1.00,
 ) -> tuple[str, bool]:
@@ -39,9 +40,11 @@ def mbr_select(
     pick = cands[int(np.argmin(dist @ probs))]
 
     fired = False
-    if length_guard and len(src) >= min_src_len and (len(pick) / len(src)) < min_ratio:
-        ok = [j for j, t in enumerate(cands) if ok_lo <= (len(t) / len(src)) <= ok_hi]
-        if ok:
-            pick = cands[max(ok, key=lambda j: comb[j])]
-            fired = True
+    if length_guard and len(src) >= min_src_len:
+        ratio = len(pick) / len(src)
+        if ratio < min_ratio or ratio > max_ratio:
+            ok = [j for j, t in enumerate(cands) if ok_lo <= (len(t) / len(src)) <= ok_hi]
+            if ok:
+                pick = cands[max(ok, key=lambda j: comb[j])]
+                fired = True
     return pick, fired
