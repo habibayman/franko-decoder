@@ -1,0 +1,33 @@
+{
+  "model": "transformer_v2",
+  "size": "medium",
+  "n_params": 17779584,
+  "vocab_size": 198,
+  "tokenizer": "data/v2_pure/tokenizers/char_vocab.json",
+  "sampling_alpha": 0.0,
+  "max_seq_len": 512,
+  "max_tokens": 12288,
+  "grad_accum": 3,
+  "lr": 0.0005,
+  "max_steps": 75000,
+  "step": 75000,
+  "epoch": 2,
+  "best_cer_pct": 3.2755,
+  "model_config": {
+    "vocab_size": 198,
+    "pad_id": 0,
+    "d_model": 384,
+    "n_heads": 6,
+    "d_ff": 1024,
+    "enc_layers": 6,
+    "dec_layers": 3,
+    "dropout": 0.05,
+    "max_pos": 2048,
+    "rope_theta": 10000.0,
+    "arch": "transformer_v2",
+    "pos_enc": "rope",
+    "ffn": "swiglu",
+    "norm": "rmsnorm"
+  },
+  "updated_at": "2026-12-10 21:13:30"
+}

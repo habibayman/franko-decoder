@@ -1,0 +1,17 @@
+{
+  "model": "transformer",
+  "size": "small",
+  "n_params": 6832384,
+  "vocab_size": 2000,
+  "tokenizer": "data/v2_pure/tokenizers/sp_unigram_2k.model",
+  "sampling_alpha": 0.1,
+  "max_seq_len": 384,
+  "max_tokens": 16384,
+  "grad_accum": 2,
+  "lr": 0.0005,
+  "max_steps": 40000,
+  "step": 40000,
+  "epoch": 1,
+  "best_cer_pct": 4.7285,
+  "updated_at": "2026-11-29 22:41:54"
+}

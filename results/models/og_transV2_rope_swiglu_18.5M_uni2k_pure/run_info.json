@@ -1,0 +1,33 @@
+{
+  "model": "transformer_v2",
+  "size": "medium",
+  "n_params": 18471552,
+  "vocab_size": 2000,
+  "tokenizer": "data/v2_pure/tokenizers/sp_unigram_2k.model",
+  "sampling_alpha": 0.1,
+  "max_seq_len": 384,
+  "max_tokens": 12288,
+  "grad_accum": 3,
+  "lr": 0.0005,
+  "max_steps": 50000,
+  "step": 50000,
+  "epoch": 2,
+  "best_cer_pct": 3.6526,
+  "model_config": {
+    "vocab_size": 2000,
+    "pad_id": 0,
+    "d_model": 384,
+    "n_heads": 6,
+    "d_ff": 1024,
+    "enc_layers": 6,
+    "dec_layers": 3,
+    "dropout": 0.1,
+    "max_pos": 2048,
+    "rope_theta": 10000.0,
+    "arch": "transformer_v2",
+    "pos_enc": "rope",
+    "ffn": "swiglu",
+    "norm": "rmsnorm"
+  },
+  "updated_at": "2026-12-10 05:47:54"
+}
