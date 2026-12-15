@@ -1,0 +1,98 @@
+# Final 4-Model Bidirectional Pure MBR Ensemble Configuration
+# Held-Out H3: 2.974% CER (2.669% folded, 7.77% WER, 40.17% Exact Match) | Pooled Dev: 2.740% CER
+
+task:
+  name: egyptian-arabizi-to-arabic
+  metric: character-error-rate
+  pretrained_models: false
+  external_data: false
+
+preprocessing:
+  unicode_input: NFKC
+  unicode_target: NFC
+  strip_bidi_and_tatweel: true
+  strip_latin_accents: true
+  join_clitic_hyphens: true
+  preserve_case_digits_apostrophes: true
+  max_chunk_chars: 340
+  chunk_boundary: sentence_then_space
+
+models:
+  - slot: l80
+    arch: transformer_v2_80m
+    params_m: 78.6
+    direction: l2r
+    d_model: 640
+    heads: 10
+    ff_dim: 1792
+    enc_layers: 10
+    dec_layers: 4
+    decode: beam
+    beam_size: 5
+    nbest: 5
+  - slot: l46
+    arch: transformer_v2_48m
+    params_m: 46.5
+    direction: l2r
+    d_model: 512
+    heads: 8
+    ff_dim: 1536
+    enc_layers: 8
+    dec_layers: 4
+    decode: beam
+    beam_size: 5
+    nbest: 5
+  - slot: r80
+    arch: transformer_v2_80m
+    params_m: 78.6
+    direction: r2l
+    d_model: 640
+    heads: 10
+    ff_dim: 1792
+    enc_layers: 10
+    dec_layers: 4
+    decode: greedy
+    beam_size: 1
+    nbest: 1
+  - slot: r46
+    arch: transformer_v2_48m
+    params_m: 46.5
+    direction: r2l
+    d_model: 512
+    heads: 8
+    ff_dim: 1536
+    enc_layers: 8
+    dec_layers: 4
+    decode: greedy
+    beam_size: 1
+    nbest: 1
+
+training:
+  optimizer: AdamW
+  weight_decay: 0.01
+  grad_clip: 1.0
+  precision: bfloat16
+  max_tokens: 32000
+  grad_accum: 2
+  case_dropout: 0.25
+  base_run:
+    lr: 3.5e-4
+    dropout: 0.08
+    label_smoothing: 0.05
+    cosine_min_ratio: 0.02
+  warm_restart:
+    round1_lr: 1.5e-4
+    round2_lr: 1.0e-4
+    dropout: 0.05
+    label_smoothing: 0.02
+
+inference:
+  arabic_only: true
+  selection: closed_form_levenshtein_mbr
+  model_weights: equal
+  length_guard:
+    enabled: true
+    min_src_len: 40
+    min_ratio: 0.60
+    max_ratio: 1.05
+    fallback_ratio_range: [0.65, 1.00]
