@@ -1,12 +1,178 @@
+import gc
 import pickle
 import numpy as np
 import torch
 
 from features import build_features
 from lm import load_lm
+from mbr import mbr_select
 from models import load_checkpoint
 from preprocess import normalize_input, chunk_line
 from scoring import translate, seq2seq_scores, ctc_scores
+
+
+def _free_gpu(*objs):
+    for o in objs:
+        del o
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+class PureMBREnsemble:
+    """Final 4-model bidirectional Pure MBR ensemble (e.g. 78M+46M L2R beam-5 & R2L greedy) + length guard.
+
+    With low_vram=True (default), loads one checkpoint onto GPU at a time so 78M+46M bidirectional
+    ensembles run cleanly on 8 GB GPUs as well as A100/L4.
+    """
+
+    def __init__(
+        self,
+        l2r_paths,
+        r2l_paths,
+        beam=5,
+        arabic_only=True,
+        length_guard=True,
+        max_tokens=32000,
+        use_bf16=False,
+        low_vram=True,
+        device=None,
+    ):
+        if not l2r_paths:
+            raise ValueError("Provide at least one --l2r checkpoint")
+        self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.l2r_paths = list(l2r_paths)
+        self.r2l_paths = list(r2l_paths)
+        self.beam = beam
+        self.arabic_only = arabic_only
+        self.length_guard = length_guard
+        self.max_tokens = max_tokens
+        self.use_bf16 = use_bf16
+        self.low_vram = low_vram
+        self._loaded = None
+
+        if not self.low_vram:
+            self._loaded = {p: load_checkpoint(p, self.device)[:3] for p in self.l2r_paths + self.r2l_paths}
+            for p in self.r2l_paths:
+                if not getattr(self._loaded[p][0], "reverse_tgt", False):
+                    raise ValueError(f"Expected a reverse-target checkpoint for r2l: {p}")
+
+    def _with_model(self, path, fn, expect_r2l=False):
+        if self._loaded is not None:
+            return fn(self._loaded[path])
+        pack = load_checkpoint(path, self.device)[:3]
+        if expect_r2l and not getattr(pack[0], "reverse_tgt", False):
+            _free_gpu(pack)
+            raise ValueError(f"Expected a reverse-target checkpoint for r2l: {path}")
+        try:
+            return fn(pack)
+        finally:
+            _free_gpu(pack)
+
+    def translate_lines(self, lines):
+        if not lines:
+            return []
+        pairs = [(s, "") for s in lines]
+
+        # 1. Generate candidates: L2R models use beam-k n-best, R2L models use greedy
+        l2r_cands = [
+            self._with_model(
+                p,
+                lambda pk: [
+                    [t for _, t in hyps]
+                    for hyps in translate(
+                        *pk, pairs, self.device, beam=self.beam, nbest=self.beam,
+                        max_tokens=self.max_tokens, arabic_only=self.arabic_only, use_bf16=self.use_bf16,
+                    )
+                ],
+            )
+            for p in self.l2r_paths
+        ]
+        r2l_cands = [
+            self._with_model(
+                p,
+                lambda pk: translate(
+                    *pk, pairs, self.device, beam=1,
+                    max_tokens=self.max_tokens, arabic_only=self.arabic_only, use_bf16=self.use_bf16,
+                ),
+                expect_r2l=True,
+            )
+            for p in self.r2l_paths
+        ]
+
+        # 2. Build deduplicated candidate pool per chunk
+        pools, flat_s, flat_h, flat_idx = [], [], [], []
+        for ri in range(len(lines)):
+            seen, cs = set(), []
+            for mc in l2r_cands:
+                for t in mc[ri]:
+                    if t not in seen:
+                        seen.add(t)
+                        cs.append(t)
+            for mc in r2l_cands:
+                t = mc[ri]
+                if t not in seen:
+                    seen.add(t)
+                    cs.append(t)
+            pools.append(cs)
+            for ci, t in enumerate(cs):
+                flat_s.append(lines[ri])
+                flat_h.append(t)
+                flat_idx.append((ri, ci))
+
+        # 3. Cross-score every candidate with every model in the ensemble
+        all_paths = [(p, False) for p in self.l2r_paths] + [(p, True) for p in self.r2l_paths]
+        per_model_scores = []
+        for path, is_r2l in all_paths:
+            vals = self._with_model(
+                path,
+                lambda pk: seq2seq_scores(
+                    *pk, flat_s, flat_h, self.device, max_tokens=self.max_tokens, use_bf16=self.use_bf16
+                ),
+                expect_r2l=is_r2l,
+            )
+            mat = [[0.0] * len(cs) for cs in pools]
+            for (ri, ci), v in zip(flat_idx, vals):
+                mat[ri][ci] = float(v)
+            per_model_scores.append(mat)
+
+        # 4. Closed-form equal-weight Levenshtein MBR + deterministic length guard
+        out, self.guard_fired = [], 0
+        for ri, cs in enumerate(pools):
+            pick, fired = mbr_select(
+                lines[ri],
+                cs,
+                [m[ri] for m in per_model_scores],
+                length_guard=self.length_guard,
+            )
+            if fired:
+                self.guard_fired += 1
+            out.append(pick)
+        return out
+
+    def __call__(self, docs, max_len=340):
+        pieces, layout = [], []
+        for doc in docs:
+            doc_layout = []
+            for line in doc.split("\n"):
+                norm = normalize_input(line)
+                if not norm:
+                    doc_layout.append(None)
+                    continue
+                idx = []
+                for ch in chunk_line(norm, max_len):
+                    idx.append(len(pieces))
+                    pieces.append(ch)
+                doc_layout.append(idx)
+            layout.append(doc_layout)
+        preds = self.translate_lines(pieces)
+        return [
+            "\n".join(
+                "" if idx is None else " ".join(preds[i].strip() for i in idx if preds[i].strip())
+                for idx in dl
+            )
+            for dl in layout
+        ]
 
 
 class BidirEnsemble:

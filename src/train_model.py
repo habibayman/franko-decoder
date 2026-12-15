@@ -52,18 +52,24 @@ def main():
     parser.add_argument("--train", required=True)
     parser.add_argument("--dev", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--model", choices=["transformer_v2", "transformer_v2_48m", "ctc"], default="transformer_v2")
+    parser.add_argument(
+        "--model",
+        choices=["transformer_v2", "transformer_v2_48m", "transformer_v2_49m_d6", "transformer_v2_80m", "ctc"],
+        default="transformer_v2_80m",
+    )
     parser.add_argument("--init")
     parser.add_argument("--reverse-tgt", action="store_true")
-    parser.add_argument("--minutes", type=float, default=360.0)
-    parser.add_argument("--max-tokens", type=int, default=12000)
-    parser.add_argument("--grad-accum", type=int, default=3)
-    parser.add_argument("--lr", type=float, default=5e-4)
-    parser.add_argument("--drop", type=float, default=0.05)
+    parser.add_argument("--minutes", type=float, default=300.0)
+    parser.add_argument("--max-tokens", type=int, default=32000)
+    parser.add_argument("--grad-accum", type=int, default=2)
+    parser.add_argument("--lr", type=float, default=3.5e-4)
+    parser.add_argument("--drop", type=float, default=0.08)
     parser.add_argument("--label-smoothing", type=float, default=0.05)
     parser.add_argument("--case-dropout", type=float, default=0.25)
     parser.add_argument("--eval-every", type=int, default=1000)
-    parser.add_argument("--save-every", type=float, default=30.0)
+    parser.add_argument("--save-every", type=float, default=20.0)
+    parser.add_argument("--keep", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--bf16", action="store_true")
     args = parser.parse_args()
@@ -110,7 +116,7 @@ def main():
     warm = 500 if args.init else (2500 // max(1, args.grad_accum))
     ga = max(1, args.grad_accum)
 
-    t0, last_save = time.time(), time.time()
+    t0, last_save, saved = time.time(), time.time(), []
     step, epoch, stop = 0, 0, False
 
     while not stop:
@@ -119,8 +125,9 @@ def main():
             ds,
             batch_sampler=make_batches(train_pairs, args.max_tokens, shuffle=True, seed=args.seed + epoch),
             collate_fn=Collator(src_vocab, tgt_vocab, args.case_dropout, reverse_tgt=args.reverse_tgt),
-            num_workers=0,
+            num_workers=args.workers,
             pin_memory=(device.type == "cuda"),
+            prefetch_factor=4 if args.workers else None,
         )
         micro, acc_loss = 0, 0.0
         opt.zero_grad(set_to_none=True)
@@ -139,8 +146,8 @@ def main():
             if micro < ga:
                 continue
 
-            # linear warmup followed by cosine decay down to 10% of peak lr
-            lr = args.lr * min(1.0, (step + 1) / warm) * (0.5 * (1 + math.cos(math.pi * frac)) * 0.9 + 0.1)
+            # linear warmup followed by cosine decay down to 2% of peak lr
+            lr = args.lr * min(1.0, (step + 1) / warm) * (0.5 * (1 + math.cos(math.pi * frac)) * 0.98 + 0.02)
             for g in opt.param_groups:
                 g["lr"] = lr
             scaler.unscale_(opt)
@@ -156,12 +163,18 @@ def main():
             if step % 200 == 0:
                 print(f"ep {epoch} step {step} loss {avg_loss:.3f} lr {lr:.2e} {(time.time()-t0)/60:.1f}m", flush=True)
             if step % args.eval_every == 0:
-                preds = translate(model, src_vocab, tgt_vocab, dev_small, device, beam=1, arabic_only=True)
+                preds = translate(model, src_vocab, tgt_vocab, dev_small, device, beam=1, arabic_only=True, use_bf16=args.bf16)
                 cer = corpus_cer(preds, [t for _, t in dev_small])
                 print(f"  dev400 CER {cer*100:.2f}%", flush=True)
             if args.save_every and (time.time() - last_save) >= args.save_every * 60:
-                save_checkpoint(os.path.join(args.out, f"ckpt_step{step}.pt"), model, src_vocab, tgt_vocab, vars(args))
+                ckpt_path = os.path.join(args.out, f"ckpt_step{step}.pt")
+                save_checkpoint(ckpt_path, model, src_vocab, tgt_vocab, vars(args))
+                saved.append(ckpt_path)
                 last_save = time.time()
+                while args.keep and len(saved) > args.keep:
+                    old = saved.pop(0)
+                    if os.path.exists(old):
+                        os.remove(old)
 
     save_checkpoint(os.path.join(args.out, "model.pt"), model, src_vocab, tgt_vocab, vars(args))
     print(f"Saved {os.path.join(args.out, 'model.pt')} ({step} steps)", flush=True)

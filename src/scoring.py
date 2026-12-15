@@ -4,11 +4,13 @@ import torch.nn.functional as F
 from vocab import Collator, make_batches, to_device, latin_token_ids, PAD, UNK
 
 
-def _autocast(device):
-    return torch.autocast("cuda", dtype=torch.float16, enabled=(device.type == "cuda"))
+def _autocast(device, use_bf16=False):
+    dtype = torch.bfloat16 if (use_bf16 and device.type == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
+    return torch.autocast("cuda", dtype=dtype, enabled=(device.type == "cuda"))
 
 
-def translate(model, src_vocab, tgt_vocab, pairs, device, beam=1, nbest=1, max_tokens=48000, arabic_only=True):
+def translate(model, src_vocab, tgt_vocab, pairs, device, beam=1, nbest=1,
+              max_tokens=48000, arabic_only=True, use_bf16=False):
     was_training = model.training
     model.eval()
     model.banned = latin_token_ids(tgt_vocab, device) if arabic_only else None
@@ -23,7 +25,7 @@ def translate(model, src_vocab, tgt_vocab, pairs, device, beam=1, nbest=1, max_t
         _, batch, _ = coll([(i,) + pairs[i] for i in group])
         batch = to_device(batch, device)
         max_len = int(max(len(pairs[i][0]) for i in group) * 1.3) + 10
-        with _autocast(device):
+        with _autocast(device, use_bf16=use_bf16):
             if beam > 1 and hasattr(model, "beam"):
                 res = model.beam(batch, max_len, k=beam, nbest=nbest, min_ratio=0.5)
                 for i, hyps in zip(group, res):
@@ -37,7 +39,7 @@ def translate(model, src_vocab, tgt_vocab, pairs, device, beam=1, nbest=1, max_t
 
 
 @torch.no_grad()
-def seq2seq_scores(model, src_vocab, tgt_vocab, srcs, texts, device, max_tokens=8000):
+def seq2seq_scores(model, src_vocab, tgt_vocab, srcs, texts, device, max_tokens=24000, use_bf16=False):
     # teacher-forced mean log-probability per character (including eos)
     model.eval()
     coll = Collator(src_vocab, tgt_vocab, reverse_tgt=getattr(model, "reverse_tgt", False))
@@ -46,11 +48,11 @@ def seq2seq_scores(model, src_vocab, tgt_vocab, srcs, texts, device, max_tokens=
     for group in make_batches(pairs, max_tokens, shuffle=False):
         _, batch, tgt = coll([(i,) + pairs[i] for i in group])
         batch, tgt = to_device(batch, device), tgt.to(device)
-        with _autocast(device):
+        with _autocast(device, use_bf16=use_bf16):
             logits = model(batch, tgt[:, :-1])
         lp = logits.float().log_softmax(-1).gather(-1, tgt[:, 1:, None]).squeeze(-1)
         mask = tgt[:, 1:] != PAD
-        avg = ((lp * mask).sum(1) / mask.sum(1)).tolist()
+        avg = ((lp * mask).sum(1) / mask.sum(1).clamp(min=1)).tolist()
         for i, val in zip(group, avg):
             out[i] = val
     return out
