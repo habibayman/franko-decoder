@@ -81,10 +81,18 @@ uv run python src/predict.py \
   --input input.csv --output predictions.csv
 ```
 
+**4. Interactive Demo**
+
+```bash
+uv run python src/demo.py \
+  --l2r final_models/transformer_80m_l2r.pt final_models/transformer_46m_l2r.pt \
+  --r2l final_models/transformer_80m_r2l.pt final_models/transformer_46m_r2l.pt
+```
+
 ## Layout
 
 - `src/preprocess.py`, `src/prepare_data.py`: normalization, chunking, dataset splits
 - `src/models.py`, `src/vocab.py`, `src/train_model.py`: `TransformerV2` (`18M`/`46M`/`47M`/`78M`), CTC, and training loop
-- `src/scoring.py`, `src/mbr.py`, `src/pipeline.py`, `src/predict.py`: decoding, cross-scoring, MBR + length guard, CLI
+- `src/scoring.py`, `src/mbr.py`, `src/pipeline.py`, `src/predict.py`, `src/demo.py`: decoding, cross-scoring, MBR + length guard, CLI, and Gradio demo
 - `configs/final_4model_mbr.yaml`: hyperparameters for the final 4-model run
 - `infra/mlflow/`: optional self-hosted MLflow Docker setup
