@@ -1,0 +1,206 @@
+{
+  "seed": 42,
+  "dataset_csv": "/mnt/omar/projects/nlp_proj/dataset.csv",
+  "strict_pure": true,
+  "normalize_train_digits": true,
+  "doc_counts": {
+    "total_rows": 542947,
+    "kept_matched_docs": 463834,
+    "spotless_dev_eligible": 259566,
+    "dropped_nl_mismatch": 60756,
+    "dropped_mostly_arabic": 18330,
+    "dropped_duplicate_src": 15,
+    "dropped_empty": 12
+  },
+  "splits": {
+    "dev_docs": 3000,
+    "dev_fast_docs": 500,
+    "dev_unique_nonempty_lines": 24507,
+    "train_docs": 460834,
+    "doc_level_overlap": 0
+  },
+  "train_line_filtering": {
+    "ok": 4000363,
+    "ar_letter": 89774,
+    "latin_in_tgt": 384684,
+    "char_ratio_long": 24858,
+    "word_ratio": 61425,
+    "char_ratio_short": 5049,
+    "other_script": 2271,
+    "no_latin_src": 2411,
+    "url": 39,
+    "no_ar_tgt": 146
+  },
+  "line_overlap_audit": {
+    "long_threshold_chars": 40,
+    "short_overlap_occurrences_kept": 3962,
+    "short_overlap_unique_lines": 123,
+    "short_overlap_top20": [
+      [
+        "Ta7ya Masr!",
+        942
+      ],
+      [
+        "t7ya masr!",
+        396
+      ],
+      [
+        "- 5abar eh dah?",
+        260
+      ],
+      [
+        "Ta7ya masr!",
+        252
+      ],
+      [
+        "Tahya Masr!",
+        202
+      ],
+      [
+        "3aref?",
+        145
+      ],
+      [
+        "Ta7ya Masr! 🇪🇬",
+        141
+      ],
+      [
+        "Ta7yaty,",
+        126
+      ],
+      [
+        "- ameen ya rab.",
+        119
+      ],
+      [
+        "- 3anna",
+        118
+      ],
+      [
+        "- Ezayek ya setty, 3amla eh elnaharda?",
+        87
+      ],
+      [
+        "Salam!",
+        80
+      ],
+      [
+        "- Ezay ya3ny?",
+        75
+      ],
+      [
+        "- ameen ya rab el 3alameen.",
+        66
+      ],
+      [
+        "Ta7ya Masr! 🇪🇬❤️",
+        65
+      ],
+      [
+        "te7ya masr!",
+        62
+      ],
+      [
+        "- ezay ya3ny?",
+        60
+      ],
+      [
+        "ta7ya masr!",
+        58
+      ],
+      [
+        "Te7ya Masr!",
+        54
+      ],
+      [
+        "- ahla ya sety, 3amla eh elnaharda?",
+        45
+      ]
+    ],
+    "long_overlap_occurrences_dropped": 157,
+    "long_overlap_unique_lines": 24,
+    "long_overlap_top20": [
+      [
+        "- Eh el akhbar ya om mohamed, 3amla eh elnaharda?",
+        45
+      ],
+      [
+        "- Sbah el5eer ya gara, 3amla eh elnaharda?",
+        34
+      ],
+      [
+        "- sabah el 5eer ya 2om mohamed, 3amla eh elnaharda?",
+        18
+      ],
+      [
+        "- ezayk ya om mohamed, 3amla eh elnaharda?",
+        15
+      ],
+      [
+        "- sabah el 5eer ya 3am 7amed, 3amel eh elnaharda?",
+        9
+      ],
+      [
+        "- ahla ya 2om mohamed, 3amla eh elnaharda?",
+        7
+      ],
+      [
+        "- sabah el 5eer ya 3am Mohamed, eh akhbarak elnaharda?",
+        3
+      ],
+      [
+        "- sabah el 5eer ya abo mohamed, eh el akhbar?",
+        3
+      ],
+      [
+        "- sabah el 5eer ya Gehan, 3amla eh elnaharda?",
+        2
+      ],
+      [
+        "- Eh el akhbar ya Ahmed, 3amel eh elnaharda?",
+        2
+      ],
+      [
+        "- Saba7 el5eer ya gara, 3amla eh elnaharda?",
+        2
+      ],
+      [
+        "- Sbah el5eer ya Nevin, 3amla eh elnaharda?",
+        2
+      ],
+      [
+        "- Ahla ya 3am Mohamed, 3amel eh elnaharda?",
+        2
+      ],
+      [
+        "- Eh el akhbar ya shorouk, 3amla eh elnaharda?",
+        2
+      ],
+      [
+        "- ya satar ya rab! eh elly 7asal belzabt?",
+        2
+      ],
+      [
+        "- Ahla ya 2om Mohsen, 3amla eh elnaharda?",
+        1
+      ],
+      [
+        "- eh elly 7asal ya 7ag? shaklak metday2 elnaharda.",
+        1
+      ],
+      [
+        "- Ahla ya 2om Ahmed, 3amla eh elnaharda?",
+        1
+      ],
+      [
+        "Salam ya gama3a, w rabena yehdina game3an.",
+        1
+      ],
+      [
+        "- Alo, ezayek ya om 3ali, 3amla eh elnaharda?",
+        1
+      ]
+    ]
+  },
+  "final_train_lines": 4000206
+}

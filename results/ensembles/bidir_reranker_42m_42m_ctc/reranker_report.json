@@ -1,0 +1,218 @@
+{
+  "winner": {
+    "l2r_beam": 4,
+    "r2l_beam": 4,
+    "gbdt_cfg": {
+      "loss": "squared_error",
+      "max_iter": 400,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 15,
+      "l2_regularization": 1.0
+    },
+    "strict_holdout": {
+      "n_docs": 1000,
+      "raw_cer_pct": 2.9198,
+      "raw_macro_cer_pct": 2.8033,
+      "raw_wer_pct": 8.1454,
+      "stripped_cer_pct": 2.7995,
+      "stripped_wer_pct": 7.7722,
+      "base_l2r_raw_cer_pct": 2.9977,
+      "base_l2r_stripped_cer_pct": 2.8816,
+      "bootstrap_vs_l2r_raw": {
+        "diff_pts": -0.0779,
+        "ci95_lo_pts": -0.1095,
+        "ci95_hi_pts": -0.0478
+      }
+    },
+    "oof_all_docs": {
+      "n_docs": 3000,
+      "raw_cer_pct": 3.1561,
+      "raw_macro_cer_pct": 2.9962,
+      "raw_wer_pct": 8.6951,
+      "stripped_cer_pct": 3.0239,
+      "stripped_wer_pct": 8.3038,
+      "base_l2r_raw_cer_pct": 3.2564,
+      "base_l2r_stripped_cer_pct": 3.1265,
+      "bootstrap_vs_l2r_raw": {
+        "diff_pts": -0.1003,
+        "ci95_lo_pts": -0.1174,
+        "ci95_hi_pts": -0.0832
+      }
+    }
+  },
+  "final_refit_cfg": {
+    "loss": "squared_error",
+    "max_iter": 400,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 15,
+    "l2_regularization": 5.0
+  },
+  "final_refit_5fold_aligned_line_cer_pct": 3.8951,
+  "all_combos": [
+    {
+      "l2r_beam": 5,
+      "r2l_beam": 4,
+      "gbdt_cfg": {
+        "loss": "squared_error",
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 5.0
+      },
+      "strict_holdout": {
+        "n_docs": 1000,
+        "raw_cer_pct": 2.9233,
+        "raw_macro_cer_pct": 2.8058,
+        "raw_wer_pct": 8.1622,
+        "stripped_cer_pct": 2.8054,
+        "stripped_wer_pct": 7.7913,
+        "base_l2r_raw_cer_pct": 2.9977,
+        "base_l2r_stripped_cer_pct": 2.8816,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.0744,
+          "ci95_lo_pts": -0.1078,
+          "ci95_hi_pts": -0.0469
+        }
+      },
+      "oof_all_docs": {
+        "n_docs": 3000,
+        "raw_cer_pct": 3.1547,
+        "raw_macro_cer_pct": 2.997,
+        "raw_wer_pct": 8.6967,
+        "stripped_cer_pct": 3.0245,
+        "stripped_wer_pct": 8.3068,
+        "base_l2r_raw_cer_pct": 3.2564,
+        "base_l2r_stripped_cer_pct": 3.1265,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.1017,
+          "ci95_lo_pts": -0.1195,
+          "ci95_hi_pts": -0.0846
+        }
+      }
+    },
+    {
+      "l2r_beam": 4,
+      "r2l_beam": 4,
+      "gbdt_cfg": {
+        "loss": "squared_error",
+        "max_iter": 400,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "l2_regularization": 1.0
+      },
+      "strict_holdout": {
+        "n_docs": 1000,
+        "raw_cer_pct": 2.9198,
+        "raw_macro_cer_pct": 2.8033,
+        "raw_wer_pct": 8.1454,
+        "stripped_cer_pct": 2.7995,
+        "stripped_wer_pct": 7.7722,
+        "base_l2r_raw_cer_pct": 2.9977,
+        "base_l2r_stripped_cer_pct": 2.8816,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.0779,
+          "ci95_lo_pts": -0.1095,
+          "ci95_hi_pts": -0.0478
+        }
+      },
+      "oof_all_docs": {
+        "n_docs": 3000,
+        "raw_cer_pct": 3.1561,
+        "raw_macro_cer_pct": 2.9962,
+        "raw_wer_pct": 8.6951,
+        "stripped_cer_pct": 3.0239,
+        "stripped_wer_pct": 8.3038,
+        "base_l2r_raw_cer_pct": 3.2564,
+        "base_l2r_stripped_cer_pct": 3.1265,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.1003,
+          "ci95_lo_pts": -0.1174,
+          "ci95_hi_pts": -0.0832
+        }
+      }
+    },
+    {
+      "l2r_beam": 5,
+      "r2l_beam": 2,
+      "gbdt_cfg": {
+        "loss": "squared_error",
+        "max_iter": 200,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 5.0
+      },
+      "strict_holdout": {
+        "n_docs": 1000,
+        "raw_cer_pct": 2.9253,
+        "raw_macro_cer_pct": 2.8091,
+        "raw_wer_pct": 8.1734,
+        "stripped_cer_pct": 2.8054,
+        "stripped_wer_pct": 7.798,
+        "base_l2r_raw_cer_pct": 2.9977,
+        "base_l2r_stripped_cer_pct": 2.8816,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.0724,
+          "ci95_lo_pts": -0.1041,
+          "ci95_hi_pts": -0.0423
+        }
+      },
+      "oof_all_docs": {
+        "n_docs": 3000,
+        "raw_cer_pct": 3.1684,
+        "raw_macro_cer_pct": 3.007,
+        "raw_wer_pct": 8.7193,
+        "stripped_cer_pct": 3.0373,
+        "stripped_wer_pct": 8.3303,
+        "base_l2r_raw_cer_pct": 3.2564,
+        "base_l2r_stripped_cer_pct": 3.1265,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.088,
+          "ci95_lo_pts": -0.1036,
+          "ci95_hi_pts": -0.0724
+        }
+      }
+    },
+    {
+      "l2r_beam": 5,
+      "r2l_beam": 1,
+      "gbdt_cfg": {
+        "loss": "squared_error",
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 5.0
+      },
+      "strict_holdout": {
+        "n_docs": 1000,
+        "raw_cer_pct": 2.9355,
+        "raw_macro_cer_pct": 2.8155,
+        "raw_wer_pct": 8.1884,
+        "stripped_cer_pct": 2.8156,
+        "stripped_wer_pct": 7.8129,
+        "base_l2r_raw_cer_pct": 2.9977,
+        "base_l2r_stripped_cer_pct": 2.8816,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.0622,
+          "ci95_lo_pts": -0.0946,
+          "ci95_hi_pts": -0.0284
+        }
+      },
+      "oof_all_docs": {
+        "n_docs": 3000,
+        "raw_cer_pct": 3.1747,
+        "raw_macro_cer_pct": 3.0131,
+        "raw_wer_pct": 8.7351,
+        "stripped_cer_pct": 3.0422,
+        "stripped_wer_pct": 8.3419,
+        "base_l2r_raw_cer_pct": 3.2564,
+        "base_l2r_stripped_cer_pct": 3.1265,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.0817,
+          "ci95_lo_pts": -0.098,
+          "ci95_hi_pts": -0.0639
+        }
+      }
+    }
+  ],
+  "elapsed_sec": 1012.9
+}

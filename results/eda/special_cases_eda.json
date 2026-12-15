@@ -1,0 +1,283 @@
+{
+  "raw_csv_docs": {
+    "total": 542947,
+    "clusters": {
+      "KEPT_pure_script_no_eastern_nums": {
+        "count": 269018,
+        "pct": 49.548
+      },
+      "KEPT_pure_script_no_mixed_nums": {
+        "count": 307620,
+        "pct": 56.657
+      },
+      "KEPT_strict_pure_script": {
+        "count": 310613,
+        "pct": 57.209
+      },
+      "has_other_script": {
+        "count": 2853,
+        "pct": 0.525
+      },
+      "has_standalone_numbers": {
+        "count": 469409,
+        "pct": 86.456
+      },
+      "has_url": {
+        "count": 25453,
+        "pct": 4.688
+      },
+      "src_has_arabic": {
+        "count": 89152,
+        "pct": 16.42
+      },
+      "src_no_latin": {
+        "count": 10380,
+        "pct": 1.912
+      },
+      "tgt_has_latin": {
+        "count": 179175,
+        "pct": 33.0
+      },
+      "tgt_no_arabic": {
+        "count": 9,
+        "pct": 0.002
+      }
+    },
+    "removed_strict_pure_script": {
+      "count": 232334,
+      "pct": 42.791
+    },
+    "latin_in_target_buckets": {
+      "<2%_latin": {
+        "count": 118933,
+        "pct_of_all": 21.905
+      },
+      "2_to_10%_latin": {
+        "count": 50298,
+        "pct_of_all": 9.264
+      },
+      "10_to_50%_latin": {
+        "count": 9683,
+        "pct_of_all": 1.783
+      },
+      ">=50%_latin": {
+        "count": 261,
+        "pct_of_all": 0.048
+      }
+    },
+    "number_clusters": {
+      "western_plus_some_spelled": {
+        "count": 174825,
+        "pct_of_numbered": 37.244,
+        "pct_of_all": 32.199
+      },
+      "all_kept_western": {
+        "count": 173905,
+        "pct_of_numbered": 37.048,
+        "pct_of_all": 32.03
+      },
+      "all_spelled_or_dropped": {
+        "count": 59777,
+        "pct_of_numbered": 12.735,
+        "pct_of_all": 11.01
+      },
+      "all_converted_eastern": {
+        "count": 28019,
+        "pct_of_numbered": 5.969,
+        "pct_of_all": 5.161
+      },
+      "eastern_plus_some_spelled": {
+        "count": 26362,
+        "pct_of_numbered": 5.616,
+        "pct_of_all": 4.855
+      },
+      "mixed_western_and_eastern": {
+        "count": 6521,
+        "pct_of_numbered": 1.389,
+        "pct_of_all": 1.201
+      }
+    }
+  },
+  "train_lines": {
+    "total": 4376728,
+    "clusters": {
+      "KEPT_pure_script_no_eastern_nums": {
+        "count": 3880104,
+        "pct": 88.653
+      },
+      "KEPT_pure_script_no_mixed_nums": {
+        "count": 3998154,
+        "pct": 91.35
+      },
+      "KEPT_strict_pure_script": {
+        "count": 3999428,
+        "pct": 91.379
+      },
+      "has_other_script": {
+        "count": 4051,
+        "pct": 0.093
+      },
+      "has_standalone_numbers": {
+        "count": 1393899,
+        "pct": 31.848
+      },
+      "has_url": {
+        "count": 25031,
+        "pct": 0.572
+      },
+      "src_no_latin": {
+        "count": 2211,
+        "pct": 0.051
+      },
+      "tgt_has_latin": {
+        "count": 372769,
+        "pct": 8.517
+      },
+      "tgt_no_arabic": {
+        "count": 18770,
+        "pct": 0.429
+      }
+    },
+    "removed_strict_pure_script": {
+      "count": 377300,
+      "pct": 8.621
+    },
+    "latin_in_target_buckets": {
+      "2_to_10%_latin": {
+        "count": 147196,
+        "pct_of_all": 3.363
+      },
+      "10_to_50%_latin": {
+        "count": 109641,
+        "pct_of_all": 2.505
+      },
+      "<2%_latin": {
+        "count": 76170,
+        "pct_of_all": 1.74
+      },
+      ">=50%_latin": {
+        "count": 39762,
+        "pct_of_all": 0.908
+      }
+    },
+    "number_clusters": {
+      "all_kept_western": {
+        "count": 721657,
+        "pct_of_numbered": 51.773,
+        "pct_of_all": 16.489
+      },
+      "all_spelled_or_dropped": {
+        "count": 400166,
+        "pct_of_numbered": 28.708,
+        "pct_of_all": 9.143
+      },
+      "western_plus_some_spelled": {
+        "count": 144402,
+        "pct_of_numbered": 10.36,
+        "pct_of_all": 3.299
+      },
+      "all_converted_eastern": {
+        "count": 102973,
+        "pct_of_numbered": 7.387,
+        "pct_of_all": 2.353
+      },
+      "eastern_plus_some_spelled": {
+        "count": 22523,
+        "pct_of_numbered": 1.616,
+        "pct_of_all": 0.515
+      },
+      "mixed_western_and_eastern": {
+        "count": 2178,
+        "pct_of_numbered": 0.156,
+        "pct_of_all": 0.05
+      }
+    }
+  },
+  "dev_docs": {
+    "total": 3000,
+    "clusters": {
+      "KEPT_pure_script_no_eastern_nums": {
+        "count": 1879,
+        "pct": 62.633
+      },
+      "KEPT_pure_script_no_mixed_nums": {
+        "count": 2163,
+        "pct": 72.1
+      },
+      "KEPT_strict_pure_script": {
+        "count": 2191,
+        "pct": 73.033
+      },
+      "has_other_script": {
+        "count": 10,
+        "pct": 0.333
+      },
+      "has_standalone_numbers": {
+        "count": 2528,
+        "pct": 84.267
+      },
+      "has_url": {
+        "count": 95,
+        "pct": 3.167
+      },
+      "tgt_has_latin": {
+        "count": 804,
+        "pct": 26.8
+      }
+    },
+    "removed_strict_pure_script": {
+      "count": 809,
+      "pct": 26.967
+    },
+    "latin_in_target_buckets": {
+      "<2%_latin": {
+        "count": 518,
+        "pct_of_all": 17.267
+      },
+      "2_to_10%_latin": {
+        "count": 230,
+        "pct_of_all": 7.667
+      },
+      "10_to_50%_latin": {
+        "count": 55,
+        "pct_of_all": 1.833
+      },
+      ">=50%_latin": {
+        "count": 1,
+        "pct_of_all": 0.033
+      }
+    },
+    "number_clusters": {
+      "all_kept_western": {
+        "count": 965,
+        "pct_of_numbered": 38.172,
+        "pct_of_all": 32.167
+      },
+      "western_plus_some_spelled": {
+        "count": 845,
+        "pct_of_numbered": 33.426,
+        "pct_of_all": 28.167
+      },
+      "all_spelled_or_dropped": {
+        "count": 347,
+        "pct_of_numbered": 13.726,
+        "pct_of_all": 11.567
+      },
+      "all_converted_eastern": {
+        "count": 175,
+        "pct_of_numbered": 6.922,
+        "pct_of_all": 5.833
+      },
+      "eastern_plus_some_spelled": {
+        "count": 154,
+        "pct_of_numbered": 6.092,
+        "pct_of_all": 5.133
+      },
+      "mixed_western_and_eastern": {
+        "count": 42,
+        "pct_of_numbered": 1.661,
+        "pct_of_all": 1.4
+      }
+    }
+  }
+}

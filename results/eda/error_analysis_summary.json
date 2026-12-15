@@ -1,0 +1,184 @@
+{
+  "n_docs": 3000,
+  "aligned_lines": 24538,
+  "metrics_strict": {
+    "cer": 3.1839,
+    "macro_cer": 3.0193,
+    "wer": 8.6889,
+    "exact_match": 0.3333
+  },
+  "metrics_digits_folded": {
+    "cer": 3.0988,
+    "wer": 8.513
+  },
+  "metrics_orth_folded": {
+    "cer": 2.8925,
+    "wer": 7.633
+  },
+  "line_cer_distribution": {
+    "exact_0%": {
+      "lines": 7675,
+      "pct_lines": 31.28,
+      "edits": 0,
+      "pct_of_all_edits": 0.0
+    },
+    "0_to_2%": {
+      "lines": 6905,
+      "pct_lines": 28.14,
+      "edits": 17134,
+      "pct_of_all_edits": 11.88
+    },
+    "2_to_5%": {
+      "lines": 5906,
+      "pct_lines": 24.07,
+      "edits": 43763,
+      "pct_of_all_edits": 30.35
+    },
+    "5_to_10%": {
+      "lines": 2647,
+      "pct_lines": 10.79,
+      "edits": 35447,
+      "pct_of_all_edits": 24.59
+    },
+    "10_to_20%": {
+      "lines": 969,
+      "pct_lines": 3.95,
+      "edits": 24463,
+      "pct_of_all_edits": 16.97
+    },
+    "20%+": {
+      "lines": 436,
+      "pct_lines": 1.78,
+      "edits": 23364,
+      "pct_of_all_edits": 16.21
+    }
+  },
+  "top_25_word_subs": [
+    {
+      "ref": "فيه",
+      "pred": "في",
+      "count": 617
+    },
+    {
+      "ref": "ان",
+      "pred": "إن",
+      "count": 469
+    },
+    {
+      "ref": "فى",
+      "pred": "في",
+      "count": 295
+    },
+    {
+      "ref": "علشان",
+      "pred": "عشان",
+      "count": 191
+    },
+    {
+      "ref": "او",
+      "pred": "أو",
+      "count": 188
+    },
+    {
+      "ref": "ازاي",
+      "pred": "إزاي",
+      "count": 158
+    },
+    {
+      "ref": "اللى",
+      "pred": "اللي",
+      "count": 139
+    },
+    {
+      "ref": "لكن",
+      "pred": "بس",
+      "count": 137
+    },
+    {
+      "ref": "ايه",
+      "pred": "إيه",
+      "count": 133
+    },
+    {
+      "ref": "انا",
+      "pred": "أنا",
+      "count": 124
+    },
+    {
+      "ref": "التي",
+      "pred": "اللي",
+      "count": 120
+    },
+    {
+      "ref": "انك",
+      "pred": "إنك",
+      "count": 109
+    },
+    {
+      "ref": "انهم",
+      "pred": "إنهم",
+      "count": 100
+    },
+    {
+      "ref": "أن",
+      "pred": "إن",
+      "count": 98
+    },
+    {
+      "ref": "احنا",
+      "pred": "إحنا",
+      "count": 94
+    },
+    {
+      "ref": "انه",
+      "pred": "إنه",
+      "count": 92
+    },
+    {
+      "ref": "قوي",
+      "pred": "أوي",
+      "count": 88
+    },
+    {
+      "ref": "انها",
+      "pred": "إنها",
+      "count": 87
+    },
+    {
+      "ref": "اكتر",
+      "pred": "أكتر",
+      "count": 87
+    },
+    {
+      "ref": "كدة",
+      "pred": "كده",
+      "count": 87
+    },
+    {
+      "ref": "برضه",
+      "pred": "برضو",
+      "count": 75
+    },
+    {
+      "ref": "لأن",
+      "pred": "عشان",
+      "count": 75
+    },
+    {
+      "ref": "أو",
+      "pred": "ولا",
+      "count": 71
+    },
+    {
+      "ref": "الطلاب",
+      "pred": "الطلبة",
+      "count": 67
+    },
+    {
+      "ref": "انت",
+      "pred": "إنت",
+      "count": 63
+    }
+  ],
+  "sample_csv": "outputs/og_transV2_rope_swiglu_17.8M_char_pure/error_sample_100.csv"
+}

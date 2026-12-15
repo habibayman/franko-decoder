@@ -1,0 +1,95 @@
+{
+  "winner": {
+    "l2r_beam": 5,
+    "r2l_beam": 4,
+    "gbdt_cfg": {
+      "loss": "squared_error",
+      "max_iter": 400,
+      "learning_rate": 0.03,
+      "max_leaf_nodes": 15,
+      "l2_regularization": 1.0
+    },
+    "strict_holdout": {
+      "n_docs": 1000,
+      "raw_cer_pct": 2.9572,
+      "raw_macro_cer_pct": 2.8427,
+      "raw_wer_pct": 8.312,
+      "stripped_cer_pct": 2.8402,
+      "stripped_wer_pct": 7.9358,
+      "base_l2r_raw_cer_pct": 2.9995,
+      "base_l2r_stripped_cer_pct": 2.8833,
+      "bootstrap_vs_l2r_raw": {
+        "diff_pts": -0.0424,
+        "ci95_lo_pts": -0.0694,
+        "ci95_hi_pts": -0.0191
+      }
+    },
+    "oof_all_docs": {
+      "n_docs": 3000,
+      "raw_cer_pct": 3.2179,
+      "raw_macro_cer_pct": 3.0585,
+      "raw_wer_pct": 8.9042,
+      "stripped_cer_pct": 3.0868,
+      "stripped_wer_pct": 8.5109,
+      "base_l2r_raw_cer_pct": 3.2575,
+      "base_l2r_stripped_cer_pct": 3.1276,
+      "bootstrap_vs_l2r_raw": {
+        "diff_pts": -0.0396,
+        "ci95_lo_pts": -0.0535,
+        "ci95_hi_pts": -0.0264
+      }
+    }
+  },
+  "final_refit_cfg": {
+    "loss": "squared_error",
+    "max_iter": 400,
+    "learning_rate": 0.03,
+    "max_leaf_nodes": 31,
+    "l2_regularization": 5.0
+  },
+  "final_refit_5fold_aligned_line_cer_pct": 3.9501,
+  "all_combos": [
+    {
+      "l2r_beam": 5,
+      "r2l_beam": 4,
+      "gbdt_cfg": {
+        "loss": "squared_error",
+        "max_iter": 400,
+        "learning_rate": 0.03,
+        "max_leaf_nodes": 15,
+        "l2_regularization": 1.0
+      },
+      "strict_holdout": {
+        "n_docs": 1000,
+        "raw_cer_pct": 2.9572,
+        "raw_macro_cer_pct": 2.8427,
+        "raw_wer_pct": 8.312,
+        "stripped_cer_pct": 2.8402,
+        "stripped_wer_pct": 7.9358,
+        "base_l2r_raw_cer_pct": 2.9995,
+        "base_l2r_stripped_cer_pct": 2.8833,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.0424,
+          "ci95_lo_pts": -0.0694,
+          "ci95_hi_pts": -0.0191
+        }
+      },
+      "oof_all_docs": {
+        "n_docs": 3000,
+        "raw_cer_pct": 3.2179,
+        "raw_macro_cer_pct": 3.0585,
+        "raw_wer_pct": 8.9042,
+        "stripped_cer_pct": 3.0868,
+        "stripped_wer_pct": 8.5109,
+        "base_l2r_raw_cer_pct": 3.2575,
+        "base_l2r_stripped_cer_pct": 3.1276,
+        "bootstrap_vs_l2r_raw": {
+          "diff_pts": -0.0396,
+          "ci95_lo_pts": -0.0535,
+          "ci95_hi_pts": -0.0264
+        }
+      }
+    }
+  ],
+  "elapsed_sec": 388.8
+}
